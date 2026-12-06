@@ -1,6 +1,12 @@
 """GarlicSaves（HTOS）接口：解密、加密、传输密钥推导。走 curl，因为 Cloudflare 会拦 Python 自带的 HTTP 指纹。"""
-import json, subprocess, time, urllib.request, shutil, os, socket, threading, zipfile
+import json, subprocess, time, urllib.request, shutil, os, socket, threading, zipfile, tempfile
 from pathlib import Path
+
+
+def _short_dir():
+    """curl.exe (System32) is not long-path aware: it cannot open files past 260 characters.
+    Files that curl uploads or downloads go through a short temporary folder instead."""
+    return tempfile.mkdtemp(prefix='gse')
 
 DEFAULT_SERVER = 'https://garlicsaves.com'
 # GarlicTransfer 0.3.7 内置的公共密钥（electron/config.cjs defaults.workerKey）。可在 data/config.json 里用 workerKey 覆盖。
@@ -54,10 +60,15 @@ class Garlic:
         except Exception:
             return False
 
-    def _wait(self, job_id, timeout=600, on_status=None):
+    @staticmethod
+    def _tok(token):
+        # GarlicSaves (GarlicTransfer 0.4.10+) returns a per-job token that must accompany status/result requests.
+        return ['-H', 'X-Job-Token: ' + token] if token else []
+
+    def _wait(self, job_id, token='', timeout=600, on_status=None):
         t0 = time.time(); last = None
         while time.time() - t0 < timeout:
-            j = self._json([self.server + '/api/v1/jobs/' + job_id], timeout=60)
+            j = self._json(self._tok(token) + [self.server + '/api/v1/jobs/' + job_id], timeout=60)
             if j.get('status') != last and on_status:
                 on_status(j.get('status'))
             last = j.get('status')
@@ -69,29 +80,46 @@ class Garlic:
         raise GarlicError('job timed out')
 
     def _submit(self, fields, file_path, filename):
-        args = ['-X', 'POST', self.server + '/api/v1/jobs']
-        for k, v in fields.items():
-            args += ['--form-string', '%s=%s' % (k, v)]
-        args += ['-F', 'files=@%s;filename=%s;type=application/octet-stream' % (Path(file_path).as_posix(), filename)]
-        last = None
-        for attempt in range(4):                      # Cloudflare 偶发 5xx，重试
-            try:
-                j = self._json(args)
-                if j.get('job_id'):
-                    return j['job_id']
-                last = GarlicError(j.get('error') or 'no job id')
-            except GarlicError as e:
-                last = e
-            time.sleep(3 + attempt * 3)
-        raise last
+        tmp = _short_dir()
+        try:
+            short = os.path.join(tmp, 'upload.bin'); shutil.copyfile(file_path, short)
+            args = ['-X', 'POST', self.server + '/api/v1/jobs']
+            for k, v in fields.items():
+                args += ['--form-string', '%s=%s' % (k, v)]
+            args += ['-F', 'files=@%s;filename=%s;type=application/octet-stream' % (Path(short).as_posix(), filename)]
+            last = None
+            for attempt in range(4):                      # Cloudflare 偶发 5xx，重试
+                try:
+                    j = self._json(args)
+                    if j.get('job_id'):
+                        return j['job_id'], j.get('job_token') or ''
+                    last = GarlicError(j.get('error') or 'no job id')
+                except GarlicError as e:
+                    last = e
+                if 'rate limit' in str(last).lower():     # 02/12 : relancer pendant une limite la prolonge
+                    raise last
+                time.sleep(3 + attempt * 3)
+            raise last
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def _fetch_result(self, job_id, token, dest):
+        """Download a job result to dest (via a short temporary path, see _short_dir)."""
+        tmp = _short_dir()
+        try:
+            short = os.path.join(tmp, 'result.zip')
+            self._curl(self._tok(token) + [self.server + '/api/v1/jobs/%s/result' % job_id, '-o', short])
+            shutil.move(short, dest)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def decrypt(self, image_path, out_dir, on_status=None):
         """加密镜像 -> 解压到 out_dir，返回解出的顶层目录。"""
-        jid = self._submit({'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, image_path, os.path.basename(image_path))
-        self._wait(jid, on_status=on_status)
+        jid, tok = self._submit({'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, image_path, os.path.basename(image_path))
+        self._wait(jid, tok, on_status=on_status)
         z = os.path.join(out_dir, os.path.basename(image_path) + '.zip')
         os.makedirs(out_dir, exist_ok=True)
-        self._curl([self.server + '/api/v1/jobs/%s/result' % jid, '-o', z])
+        self._fetch_result(jid, tok, z)
         with zipfile.ZipFile(z) as zf:
             for i in zf.infolist():                         # 防路径穿越
                 n = i.filename.replace('\\', '/')
@@ -103,10 +131,10 @@ class Garlic:
         return os.path.join(out_dir, top)
 
     def encrypt(self, workspace_zip, account_id_hex, out_path, on_status=None):
-        jid = self._submit({'operation': 'encrypt', 'account_id': account_id_hex, 'platform': 'ps5'}, workspace_zip, 'workspace.zip')
-        self._wait(jid, on_status=on_status)
+        jid, tok = self._submit({'operation': 'encrypt', 'account_id': account_id_hex, 'platform': 'ps5'}, workspace_zip, 'workspace.zip')
+        self._wait(jid, tok, on_status=on_status)
         z = out_path + '.zip'
-        self._curl([self.server + '/api/v1/jobs/%s/result' % jid, '-o', z])
+        self._fetch_result(jid, tok, z)
         with zipfile.ZipFile(z) as zf:
             files = [i for i in zf.infolist() if not i.is_dir()]
             if len(files) != 1:
@@ -120,30 +148,42 @@ class Garlic:
         return out_path
 
     # ---- 传输密钥推导 ----
-    def derive(self, client_hex, server_hex, timeout=28):
+    def derive(self, client_hex, server_hex, timeout=42):   # 42 s comme Save Garage 1.42 (DERIVE_LIMIT)
         """对冲请求：第一份 7 秒没回就再发一份，谁先回用谁。志愿者主机偶尔会慢到 1 分钟以上。"""
         result = {}; done = threading.Event()
 
         def one():
-            try:
-                j = self._json(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
-                                '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], timeout=40)
-                jid = j['job_id']; t0 = time.time()
-                while time.time() - t0 < timeout and not done.is_set():
-                    s = self._json([self.server + '/api/v1/jobs/' + jid], timeout=30)
-                    if s.get('status') == 'done':
-                        r = self._json([self.server + '/api/v1/jobs/%s/result' % jid], timeout=30)
-                        out = bytes.fromhex(r['key1'] + r['key2'] + r['nonce1'] + r['nonce2'])
+            # 02/12 : leurs stats montrent 99 % de reussite ; nos echecs venaient du volume de requetes (relances toutes
+            # les 6 s, sondage toutes les 0,3 s). Une demande, sondage chaque seconde, une seule nouvelle soumission si echec.
+            t_end = time.time() + timeout
+            for attempt in range(1):            # plus de nouvelle soumission : les doublons font monter les limites (Save Garage 1.42)
+                if done.is_set() or time.time() >= t_end:
+                    return
+                try:
+                    j = self._json(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
+                                    '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], timeout=40)
+                    jid = j['job_id']; tk = self._tok(j.get('job_token') or '')
+                except Exception as e:
+                    result.setdefault('err', repr(e)); continue
+                while time.time() < t_end and not done.is_set():
+                    time.sleep(1.0)
+                    try:
+                        st = self._json(tk + [self.server + '/api/v1/jobs/' + jid], timeout=20)
+                    except Exception as e:
+                        result.setdefault('err', repr(e)); continue
+                    if st.get('status') == 'done':
+                        try:
+                            r = self._json(tk + [self.server + '/api/v1/jobs/%s/result' % jid], timeout=20)
+                            out = bytes.fromhex(r['key1'] + r['key2'] + r['nonce1'] + r['nonce2'])
+                        except Exception as e:
+                            result.setdefault('err', repr(e)); break
                         if len(out) == 40 and not done.is_set():
                             result['v'] = out; done.set()
                         return
-                    if s.get('status') == 'failed':
-                        return
-                    time.sleep(0.8)
-            except Exception as e:
-                result.setdefault('err', repr(e))
-        for delay in (0, 7, 14):
-            if done.wait(delay if delay == 0 else 7):
+                    if st.get('status') == 'failed':
+                        break
+        for wait in (0, 7):                     # 2e et derniere demande si rien au bout de 7 s (HEDGE_AFTER de Save Garage 1.42)
+            if wait and done.wait(wait):
                 break
             threading.Thread(target=one, daemon=True).start()
         done.wait(timeout)

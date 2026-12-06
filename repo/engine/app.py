@@ -12,6 +12,8 @@ MAC = sys.platform == 'darwin'
 # 打包后程序目录只读，运行数据放到用户目录
 APP_SUPPORT = Path.home() / 'Library' / 'Application Support' if MAC else Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
 DATA = APP_SUPPORT / 'GTA6SaveEditor' if FROZEN else ROOT / 'data'
+if os.environ.get('GSE_DATA'):                     # 03/12 : exe unique : les donnees du joueur restent hors du dossier extrait
+    DATA = Path(os.environ['GSE_DATA'])
 # GarlicTransfer（Electron）的用户数据目录
 GT_DIR = Path.home() / 'Library' / 'Application Support' / 'garlic-transfer' if MAC else Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 VERSION = '0.2.0'
@@ -265,8 +267,15 @@ def sfo_fields(path):
 def load_slot(sess, name, enc_path):
     """解密一个存档槽并读出金额。"""
     dec_root = sess / 'dec'
-    top = Path(G.decrypt(str(enc_path), str(dec_root), on_status=lambda s: log('decrypt %s: %s' % (name, s))))
-    return read_slot(name, top)
+    for attempt in range(3):
+        top = Path(G.decrypt(str(enc_path), str(dec_root), on_status=lambda s: log('decrypt %s: %s' % (name, s))))
+        try:
+            return read_slot(name, top)
+        except money.SaveError as e:
+            # GarlicSaves renvoie parfois une copie abimee (ex. 28/11 : ASAV encore chiffre au lieu de JSAV) : on redemande
+            log('decrypt %s: copie invalide (%s), nouvel essai %d/2' % (name, e, attempt + 1))
+            shutil.rmtree(top, ignore_errors=True)
+    raise Fail('bad_decrypt', name)
 
 
 # sce_sdmemory 是游戏的自动存档（「继续游戏」读的就是它），里面的 memory.dat 和手动存档同一格式
@@ -286,6 +295,14 @@ def read_slot(name, top):
 
 
 RESTORE_HOURS = float(os.environ.get('GSE_RESTORE_HOURS', 6))
+# 03/12 : apercu en lecture seule (aucune modif possible : l'editeur exige une session) et images / modeles du joueur,
+# lus dans son propre dossier (exports OpenVI-CE), jamais copies dans l'app
+PREVIEW_SAVE = os.environ.get('GSE_PREVIEW_SAVE', '')
+PREVIEW_ON = bool(PREVIEW_SAVE)                    # 03/12 : bouton « Preview » de l'UI : save d'exemple fournie avec l'app
+if not PREVIEW_SAVE and (ROOT / 'preview' / 'preview.sav').is_file():
+    PREVIEW_SAVE = str(ROOT / 'preview' / 'preview.sav')
+ASSET_DIR = Path(os.environ.get('GSE_ASSETS', str(Path.home() / 'Documents' / 'GTA 6 Data')))
+ASSET_TYPES = {'.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary'}
 
 
 def restore_session():
@@ -413,6 +430,16 @@ def job_patch(slot_file, changes):
         raise Fail('save_' + str(e))
     if not plog:
         raise Fail('no_change')
+    _stage_modified(sess, slot, data)
+    with LOCK:
+        slot['modified'] = True; slot['changes'] = [{'kind': next(x['kind'] for x in slot['items'] if money.same_item(x, c)),
+                                                     'from': c['value'], 'to': int(c['newValue'])} for c in changes if int(c['newValue']) != c['value']]
+        STATE['readyToUpload'] = True
+    stage('ready_to_upload')
+
+
+def _stage_modified(sess, slot, data):
+    """Copie le dossier dechiffre du slot avec le fichier modifie, zip, rechiffre (GarlicSaves), importe dans la lib."""
     mod = sess / 'mod' / Path(slot['dir']).name
     if mod.exists():
         shutil.rmtree(mod)
@@ -427,12 +454,81 @@ def job_patch(slot_file, changes):
                 zf.write(fp, fp.relative_to(mod.parent).as_posix())
     stage('encrypting')
     enc = sess / 'enc'; enc.mkdir(exist_ok=True)
-    out = G.encrypt(str(z), slot['account'], str(enc / slot['file']), on_status=lambda s: log('encrypt: ' + s))
+    for attempt in range(3):
+        try:
+            out = G.encrypt(str(z), slot['account'], str(enc / slot['file']), on_status=lambda s: log('encrypt: ' + s))
+            break
+        except zipfile.BadZipFile:
+            # GarlicSaves renvoie parfois une reponse abimee (29/11 : pas un zip) : on redemande
+            log('encrypt: reponse invalide, nouvel essai %d/2' % (attempt + 1))
+    else:
+        raise Fail('bad_encrypt', slot['file'])
     stage('importing')
     run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(STATE['entryId']), slot['file'], out])
+
+
+def check_patched_file(src_bytes, new_bytes, allow_money=False):
+    """Controles avant de rechiffrer un fichier modifie hors de l'app (ex. tools/wardrobe.py).
+    Refuse si : JSAV illisible, liste de sections differente (mauvais slot), aucun changement,
+    une section n'est plus du JSON valide, ou l'argent (money.scan) a change."""
+    try:
+        ea, sa, *_ = money._load(src_bytes)
+        eb, sb, *_ = money._load(new_bytes)
+    except money.SaveError as e:
+        raise Fail('save_' + str(e))
+    if [e[0] for e in ea] != [e[0] for e in eb]:
+        raise Fail('wrong_slot', 'section list differs from this slot')
+    changed = ['%08x' % a[0] for a, x, y in zip(ea, sa, sb) if x != y]
+    if not changed:
+        raise Fail('no_change')
+    if len(changed) > 25:     # un autre slot differe dans des dizaines de sections (61 constate) ; la mega save (Save Garage + garages + tenues) en touche 13
+        raise Fail('wrong_slot', '%d sections differ' % len(changed))
+
+    def keys(o, path='', out=None):
+        out = set() if out is None else out
+        if isinstance(o, dict):
+            for k, v in o.items():
+                out.add(path + '.' + k); keys(v, path + '.' + k, out)
+        elif isinstance(o, list):
+            for v in o:
+                keys(v, path + '[]', out)
+        return out
+    for h, x, y in zip(eb, sa, sb):
+        if x == y:
+            continue
+        try:
+            jx, jy = json.loads(x), json.loads(y)
+        except ValueError:
+            raise Fail('bad_json', '%08x' % h[0])
+        kx, ky = keys(jx), keys(jy)
+        # defis (3000010d) : un defi termine perd ses parametres de suivi, comme le jeu l'ecrit (Save Garage, 100 %)
+        if kx != ky and not (h[0] == 0x3000010d and ky <= kx):
+            raise Fail('structure_changed', '%08x' % h[0])
+    # soldes et historique seulement : les compteurs de stats (argent gagne...) bougent avec le 100 % de Save Garage
+    bal = lambda b: json.dumps({k: v for k, v in money.scan(b).items() if k in ('items', 'ledger')}, sort_keys=True, default=str)
+    if not allow_money and bal(src_bytes) != bal(new_bytes):
+        raise Fail('money_changed', 'use the money editor for money')
+    return changed
+
+
+def job_patch_file(slot_file, path, allow_money=False):
+    """Rechiffre et prepare l'envoi d'un fichier dechiffre deja modifie et verifie (garde-robe...). N'envoie rien a la PS5 :
+    l'envoi reste /api/upload, lance par l'utilisateur."""
+    sess = Path(STATE['session'])
+    slot = next((s for s in STATE['slots'] if s['file'] == slot_file), None)
+    if not slot:
+        raise Fail('bad_slot')
+    stage('patching')
+    p = Path(path)
+    if not p.is_file() or p.suffix.upper() == '.ECHEC':
+        raise Fail('bad_file', str(p))
+    src = Path(slot['dir']) / slot['inner']
+    data = p.read_bytes()
+    changed = check_patched_file(src.read_bytes(), data, allow_money)
+    log('patch_file: %s -> %s, sections changees %s' % (p.name, slot_file, ','.join(changed)))
+    _stage_modified(sess, slot, data)
     with LOCK:
-        slot['modified'] = True; slot['changes'] = [{'kind': next(x['kind'] for x in slot['items'] if money.same_item(x, c)),
-                                                     'from': c['value'], 'to': int(c['newValue'])} for c in changes if int(c['newValue']) != c['value']]
+        slot['modified'] = True; slot['changes'] = [{'kind': 'file', 'from': slot['inner'], 'to': p.name, 'sections': changed}]
         STATE['readyToUpload'] = True
     stage('ready_to_upload')
 
@@ -501,6 +597,10 @@ def job_upload():
         STATE['readyToUpload'] = False
 
 
+import editor_api
+EDITOR = editor_api.Editor(sys.modules[__name__])
+
+
 # ---------------- HTTP ----------------
 def same_subnet(host):
     """电脑和主机是否在同一个 /24 网段。不在的话下载能通，但传回时主机搜不到电脑。"""
@@ -527,6 +627,10 @@ def public_state():
         s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
         s['titles'] = GTA_TITLES
         s['version'] = VERSION
+        # 03/12 : apercu en lecture seule d'une save dechiffree (GSE_PREVIEW_SAVE) tant qu'aucun import n'est ouvert
+        s['preview'] = bool(PREVIEW_SAVE and PREVIEW_ON and not STATE['session'])
+        s['previewAvailable'] = bool(PREVIEW_SAVE) and not STATE['session']
+        s['assets'] = ASSET_DIR.is_dir()
         return s
 
 
@@ -555,6 +659,44 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/state':
             LAST_SEEN['t'] = time.time()
             return self._send(200, public_state())
+        if path == '/api/editor/data':
+            from urllib.parse import urlparse, parse_qs
+            try:
+                slot = parse_qs(urlparse(self.path).query).get('slot', [''])[0]
+                return self._send(200, EDITOR.data(slot))
+            except Fail as e:
+                return self._send(409, {'error': e.code, 'detail': str(e.detail)})
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)})
+        if path in ('/api/editor/cars', '/api/editor/car'):   # 03/12 : car editor (export OpenVI-CE lu dans le dossier du joueur)
+            from urllib.parse import urlparse, parse_qs
+            import car_editor
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                if path == '/api/editor/cars':
+                    return self._send(200, car_editor.catalog())
+                inst = [x for x in q.get('inst', [''])[0].split(',') if x]
+                return self._send(200, car_editor.build(q.get('model', [''])[0], q.get('kind', [None])[0], inst))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)})
+        if path == '/api/assets':          # liste des fichiers d'images / modeles du dossier du joueur (chemins relatifs)
+            files = [f.relative_to(ASSET_DIR).as_posix() for f in ASSET_DIR.rglob('*')
+                     if f.is_file() and f.suffix.lower() in ASSET_TYPES
+                     and not any(p.startswith('_') for p in f.relative_to(ASSET_DIR).parts[:-1])] if ASSET_DIR.is_dir() else []   # dossiers "_..." = travail (ex. _match), jamais affiches
+            return self._send(200, {'dir': ASSET_DIR.is_dir(), 'files': files[:20000]})
+        if path.startswith('/asset/'):
+            from urllib.parse import unquote
+            f = (ASSET_DIR / unquote(path[len('/asset/'):])).resolve()
+            if ASSET_DIR.resolve() not in f.parents or not f.is_file() or f.suffix.lower() not in ASSET_TYPES:
+                return self._send(404, {'error': 'not_found'})
+            body = f.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', ASSET_TYPES[f.suffix.lower()])
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'max-age=3600')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         rel = 'index.html' if path == '/' else path.lstrip('/')
         f = (UI / rel).resolve()
         if UI.resolve() not in f.parents or not f.is_file():
@@ -562,12 +704,16 @@ class H(BaseHTTPRequestHandler):
         self._send(200, raw=f.read_bytes(), ctype=(mimetypes.guess_type(str(f))[0] or 'application/octet-stream') + ('; charset=utf-8' if f.suffix in ('.html', '.js', '.css') else ''))
 
     def do_POST(self):
+        global PREVIEW_ON
         if not self._local_only():
             return self._send(403, {'error': 'forbidden'})
         try:
             n = int(self.headers.get('Content-Length') or 0)
             body = json.loads(self.rfile.read(n) or b'{}') if n else {}
             path = self.path.split('?')[0]
+            if path == '/api/preview':           # 03/12 : active / coupe l'apercu sans save (lecture seule)
+                PREVIEW_ON = bool(body.get('on')) and bool(PREVIEW_SAVE)
+                return self._send(200, public_state())
             if path == '/api/discover':
                 cons = discover()
                 return self._send(200, {'consoles': cons})
@@ -610,6 +756,22 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/patch':
                 slot, changes = body['slot'], body['changes']
                 return self._send(200, {'job': start_job('patch', lambda: job_patch(slot, changes))})
+            if path == '/api/editor/apply':
+                return self._send(200, EDITOR.apply(body['slot'], body['op'], body.get('args') or {}))
+            if path == '/api/editor/hex':
+                return self._send(200, EDITOR.hex(body['slot'], body.get('offset', 0), body.get('length', 512), body.get('find'), body.get('after', -1)))
+            if path == '/api/editor/undo':
+                return self._send(200, EDITOR.undo(body['slot']))
+            if path == '/api/editor/redo':
+                return self._send(200, EDITOR.redo(body['slot']))
+            if path == '/api/editor/reset':
+                return self._send(200, EDITOR.reset(body['slot']))
+            if path == '/api/editor/prepare':
+                return self._send(200, {'job': EDITOR.prepare(body['slot'])})
+            if path == '/api/patch_file':
+                slot, fpath = body['slot'], body['path']
+                allow = body.get("allowMoney") is True      # 02/12 : argent demande explicitement (ex. cash de Jason)
+                return self._send(200, {"job": start_job("patch", lambda: job_patch_file(slot, fpath, allow))})
             if path == '/api/restore':
                 return self._send(200, {'job': start_job('restore', job_restore)})
             if path == '/api/upload':

@@ -1,0 +1,32 @@
+hex	nom	certitude	source
+3874b7f7	Collier explosif (mission du chasseur, Hyde Island)	confirme	toi, 28/11 : seul objet collier de Jason, present dans les 2 tenues decrites
+bd36eecf	Crowex Kaleidoscope (Daytona Rainbow, trouvee dans une villa)	probable	toi, 28/11 : poignet gauche de Jason ; nom interne introuvable (113 000 variantes kaleidoscope/crowex testees)
+4f4a1246	Grandes creoles (or)	confirme	toi, 28/11 : Lucia, tenue chaine + bracelet chaine + debardeur + pantalon habille + rangers + Crowex
+6539db49	Tatouage rond avec personnages batons (?)	incertain	toi, 28/11 : rien au poignet droit en jeu ; peut-etre ce tatouage (emplacement poignet droit d'apres la garde-robe)
+eb51a0a5	Chemise hawaienne cabanes tropicales jaunes	probable	toi, 28/11 : Jason tenue travail ; 2e couche du haut
+c9bf0b89	Veste Harrington usee rouge profond	probable	toi, 28/11 : Jason tenue travail ; sur-couche du haut
+95b4268a	Sandales a brides en H (daim taupe)	confirme	toi, 28/11 : nom en jeu de garment_s01_shoescourts_fr1_002_001 (Lucia)
+12146d78	Baskets Le Chien	probable	toi, 28/11 : Jason, garment_s01_shoessneakers_mr1_030_007, portees avec la Crowex dans 2 tenues
+84f74878	Collier explosif, version mission (?)	incertain	toi, 28/11 : Jason, 2 tenues avec la Crowex et les Le Chien ; pas dans la garde-robe ; porte avec un style special
+db488b59	Coiffure de Jason (avant le coiffeur, 28/11)	confirme	test coiffure : retiree du kit corps 0x3db5f65a
+963f2722	Coiffure de Jason (apres le coiffeur, 28/11)	confirme	test coiffure : ajoutee au kit corps 0x3db5f65a
+07d365ef	Masque a cornes, tete de mort rouge et noire (masksnovelty_mr1_012_001)	confirme	toi, 30/11 : banc masques 1, tenue de sport toute faite
+dc9bb509	Masque de catch vert (masksnovelty_mr1_050_001)	confirme	toi, 30/11 : bancs masques 3 et 4
+cae911a4	Masque de catch rose (masksnovelty_mr1_050_002)	confirme	toi, 30/11 : bancs masques 3 et 4
+2e9e0642	Tete de chat siamois (masksnovelty_mr1_069_001)	confirme	toi, 30/11 : bancs masques 4 et 5
+3b91d3f6	Masque de gorille noir et rouge (masksnovelty_mr1_047_001)	confirme	toi, 30/11 : bancs masques 4 et 5
+6dec4e8c	Masque de chien beige (masksnovelty_mr1_051_001)	confirme	toi, 30/11 : bancs masques 4 et 5
+fe635241	Combinaison hazmat (mission de Hulk) (garment_s01_fullbodyboilersuit_mr1_003_001)	confirme	toi, 30/11 : banc types 10, Tenue 1
+1ad5fdea	Masque respirateur (garment_s01_masksrespirator_mr1_000_001)	confirme	toi, 30/11 : banc types 10, Vintage
+57b94347	Tenue de stunt (combi de sport, aspect bizarre) (garment_s01_fullbodysport_mr1_000_001)	confirme	toi, 30/11 : banc types 10, Vintage
+a0bc0744	Masque de plongee (garment_s01_masksdiving_mr1_002_001)	confirme	toi, 30/11 : banc types 10, Business decontracte
+ea7e2987	Holster de jambe droite (se clipse sur le short) (garment_s01_holsterslegtactical_mr1_000_001)	confirme	toi, 30/11 : banc types 10, BCBG
+1360ccf9	Masque de lapin (visage seulement) (garment_s01_masksmasquerade_mr1_011_001)	confirme	toi, 30/11 : banc types 10, Costume de fete
+b0cf0291	Combinaison de plongee (garment_s01_fullbodyscuba_mr1_000_001)	confirme	toi, 30/11 : banc types 10, Costume de fete
+50e92edf	Masque a gaz (different du respirateur) (garment_s01_maskstactical_mr1_002_001)	confirme	toi, 30/11 : banc types 10, tenue de sport
+44dec54b	Gants jaunes (chimiques) (garment_s01_gloveschemical_mr1_000_001)	confirme	toi, 30/11 : banc types 10, vetements de nuit
+338c72e3	Lunettes aviateur (garment_s01_shadesaviators_mr1_002_001)	confirme	toi, 30/11 : banc types 11, Tenue de chasse
+61d6b950	Chemise blanche, texture bizarre, torse invisible (garment_s01_shirtcasual_mr1_015_001)	confirme	toi, 30/11 : banc types 11, Maillot de bain
+e05b6c78	Cagoule de base 1 trou, Suburban (garment_s01_wrapbalaclava_mr1_000_004)	confirme	toi, 29/11 : custom2, Maillot de bain
+779092fe	Masque de hockey, Suburban (garment_s01_maskstactical_mr1_001_001)	confirme	toi, 29/11 : custom2, Tenue 6 SWAT
+63eebfa8	Gilet militaire (garment_s01_armortorsomilitary_mr1_000_001)	confirme	toi, 29/11 : custom2, Tenue 6 SWAT

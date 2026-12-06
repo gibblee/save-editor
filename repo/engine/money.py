@@ -34,6 +34,8 @@ MONEY_CAT = joaat('currency_cash')                      # 2084597891
 BOX_SLOT = joaat('slotid_currency_cash_container')      # 钱箱在账户下面占的格子
 CASH_SLOT = joaat('slotid_currency_cash_20000')         # 4163145158
 CASH_MAX = 20000
+# 03/12 : seul l'argent dans un portefeuille est de l'argent de poche ; le meme emplacement sert aussi aux caches des proprietes
+WALLETS = (joaat('currency_container_wallet'), joaat('currency_container_wallet_001'))
 # 三个大钱箱 (钱箱物品, 钱的格子, 容量)。编号由前两档储蓄钱箱的命名规律推出，游戏自带的解锁目录里有这三项。
 # 挂在储蓄账户和活期账户下面都有效（真机：储蓄 2,000,000，活期 1,985,000）。
 BIG_BOXES = ((0xa61b8949, joaat('slotid_currency_cash_400000'), 400000),
@@ -203,8 +205,11 @@ def scan(b):
                           'max': sum(cap for _, _, cap in ACCOUNTS[kind][1]) + sum(x['qty'] for x in boxes if x['cap'] is None)})
         for k, q in enumerate(v['qty']):
             if v['item'][k] == MONEY_CAT and k not in seen:
-                cash = v['slot'][k] == CASH_SLOT
-                items.append(dict({'inv': n, 'idx': k, 'type': v['slot'][k], 'kind': 'cash' if cash else 'other', 'value': q}, **({'max': CASH_MAX} if cash else {})))
+                p = v['parent'][k]
+                box = v['item'][v['guid'].index(v['parents'][p])] if 0 <= p < len(v['parents']) and v['parents'][p] in v['guid'] else None
+                cash = v['slot'][k] == CASH_SLOT and box in WALLETS
+                items.append(dict({'inv': n, 'idx': k, 'type': v['slot'][k], 'kind': 'cash' if cash else 'other', 'value': q, 'box': box},
+                                  **({'max': CASH_MAX} if v['slot'][k] == CASH_SLOT else {})))
     items.sort(key=lambda x: (x['inv'], x['idx']))
     st = json.loads(secs[_sec(ents, SEC_STAT)])['$0x7a47cb05']['$0x0635cbd9']['$0x97232209']
     stats = st['$0x450ce2f0']['$data']

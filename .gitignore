@@ -1,0 +1,32 @@
+# Donnees perso : saves, sessions, cles, sauvegardes de la console -- jamais dans le repo
+travail/
+repo/data/
+data/
+repo/preview/*.sav
+*.sav
+*.sarc
+memory.dat
+config.json
+.claude/settings.local.json
+.env
+*.key
+*.pem
+
+# Sources tierces gardees a part (clones GarlicTransfer ; VIctory retire de GitHub, DMCA 01/12/2026)
+upstream/
+gt-*/
+ext/
+repo/vendor/save-garage.*/
+
+# Build et environnement
+.venv/
+native/target/
+native/payload/
+*.exe
+*.zip
+__pycache__/
+*.pyc
+
+# Sauvegardes manuelles avant modif (fichier.avant-xxx)
+*.avant*
+*.bak

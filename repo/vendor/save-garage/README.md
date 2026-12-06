@@ -1,0 +1,594 @@
+# GTA6 剧情存档编辑器 · GTA6 Story Save Editor
+
+[简体中文使用指南](README.zh-CN.md)
+
+如果这个工具帮到了你，欢迎给原作者 NotHGM 的 [Save Garage 原仓库点个 Star ⭐](https://github.com/NotHGM/save-garage)。
+
+If this editor helped you, please [star NotHGM’s original Save Garage project](https://github.com/NotHGM/save-garage).
+
+> **This is a modified Chinese build of [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM. It is not the official version.** Official releases: https://github.com/NotHGM/save-garage/releases
+
+<p align="center">
+  <a href="https://github.com/NotHGM/save-garage/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/NotHGM/save-garage?style=flat-square&labelColor=302b50&color=fa2889"></a>
+  <a href="https://savegarage.dev/download"><img alt="Downloads" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsavegarage.dev%2Fapi%2Fstats&query=%24.downloads&label=downloads&style=flat-square&labelColor=302b50&color=fd5d62"></a>
+  <a href="https://github.com/NotHGM/save-garage"><img alt="GitHub stars" src="https://img.shields.io/github/stars/NotHGM/save-garage?style=flat-square&labelColor=302b50&color=ff943c"></a>
+  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-7d2569?style=flat-square&labelColor=302b50"></a>
+  <br>
+  <a href="#other-platforms-experimental"><img alt="Platforms: PS5, and Xbox, VIctory and Whiplash (experimental)" src="https://img.shields.io/badge/platforms-PS5%20%7C%20Xbox%20%C2%B7%20VIctory%20%C2%B7%20Whiplash%20%28experimental%29-7d2569?style=flat-square&labelColor=302b50"></a>
+  <a href="https://savegarage.dev"><img alt="Website: savegarage.dev" src="https://img.shields.io/badge/website-savegarage.dev-fa2889?style=flat-square&labelColor=302b50"></a>
+  <a href="https://savegarage.dev/support"><img alt="Support: leave a tip" src="https://img.shields.io/badge/support-leave%20a%20tip-fd5d62?style=flat-square&labelColor=302b50"></a>
+  <a href="https://discord.gg/7EMQKtMX48"><img alt="Discord: join the community" src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?style=flat-square&labelColor=302b50&logo=discord&logoColor=white"></a>
+</p>
+
+This editor (formerly MoonSlot) uses its own release channel and signing key. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage).
+
+<p align="center">
+  <a href="https://savegarage.dev/download"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="https://savegarage.dev/guides"><b>Guides</b></a> &nbsp;·&nbsp;
+  <a href="https://savegarage.dev/faq"><b>FAQ</b></a> &nbsp;·&nbsp;
+  <a href="https://savegarage.dev/support"><b>Support</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/NotHGM/save-garage/issues/new/choose"><b>Report a problem</b></a>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/7EMQKtMX48"><b>Join the official Save Garage Discord</b></a> &nbsp;—&nbsp; ask for help, share
+  saves and findings, and hear about new releases first.
+</p>
+
+Save Garage is a free, open-source editor for **GTA VI story-mode saves**: money, ammo, consumables and guns, stats,
+levels, the 100% checklist and more.
+
+- **PS5:** no jailbreak, and nothing is installed on the console. Your PS5 sends the save to your computer through its
+  own Data Transfer feature, you edit it in Save Garage, and the PS5 takes it back the same way.
+- **Xbox Series, VIctory and Whiplash (experimental):** Save Garage also opens and edits story saves from these, and can
+  write them back for VIctory and Whiplash or move them to a PS5. None of it has been tested yet, so the app marks it
+  "Experimental, not tested yet", and saves can't go back onto an Xbox console yet. See
+  [Other platforms](#other-platforms-experimental).
+
+Run it on your own Windows, macOS or Linux computer in one of two ways: **in your web browser** (the web-based
+downloads, for all three) or as a **desktop app** in its own window (an installer for Windows 10 and 11, and a .dmg for
+macOS, notarised by Apple).
+
+> [!IMPORTANT]
+> Official releases come only from this repository's [Releases](https://github.com/NotHGM/save-garage/releases) page,
+> and every one since 1.30.0 is signed with Save Garage's release key. Copies and builds published anywhere else are
+> not made or checked by NotHGM. The website, [savegarage.dev](https://savegarage.dev), links only to those releases
+> and shows [how to check a download](https://savegarage.dev/safety#verify).
+
+<p align="center"><img src="assets/screens/editor-overview.png" alt="The Overview of a save: Lucia and Jason with their strength, cardio and focus levels as rings and the cash they carry, and the BuckMe bank card" width="88%"></p>
+
+## Support Save Garage
+
+Save Garage is free and made in spare time. Tips keep it going: fixes after GTA VI updates, new features and testing on
+a PS5. If it has saved you some time, you can leave a tip on **[savegarage.dev/support](https://savegarage.dev/support)**,
+or with the **Support** button next to Help in the app. Tips are optional and unlock nothing: every feature is in the
+free download, for everyone.
+
+## See it in action
+
+Short recordings of version 1.37.0, made with a test save. Click one to see it full size.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screens/flow.gif" alt="Clicking along Save Garage's step bar from Connect through Sign in, Pair, Download and Edit to Send back, each step's screen rising in as the picture above it changes" width="100%"><br><b>The steps:</b> from Connect to Send back.</td>
+    <td width="50%" valign="top"><img src="assets/screens/editor-wardrobe.gif" alt="The Wardrobe and gear tab: dress typed into the search, a cocktail dress picked for Lucia, then Add all in this category on Shoes, and the bar below counting 138 changes not saved yet" width="100%"><br><b>Wardrobe and gear:</b> search, pick, or add a category.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screens/editor-garage.gif" alt="The Garage tab: GTA VI typed into the two plate boxes of a parked '72 Tulip, with the plate drawn as the game shows it, then Add a car here on a free spot and a Banshee added to that spot" width="100%"><br><b>Garage:</b> a parked car's plate, then Add a car here.</td>
+    <td width="50%" valign="top"><img src="assets/screens/editor-ammo.gif" alt="The Ammo tab: Max all consumables fills Adrenaline, Zombix, Cigarettes and Macizo Cigars for Lucia and Jason, then Save edits to this save and the Edits saved sign" width="100%"><br><b>Ammo:</b> Max all consumables, then save.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screens/editor-completion.gif" alt="The Completion tab: Pick courses opened under Shooting range gold medals, three 3-Point Range courses ticked one by one, then Pick all for all 42" width="100%"><br><b>Completion:</b> shooting-range courses raised to gold.</td>
+    <td width="50%" valign="top"><img src="assets/screens/support.gif" alt="The Support heart next to Help opening a dialog with $1, $5, $10 and Another amount, each of which opens savegarage.dev, then Close" width="100%"><br><b>Support:</b> the heart next to Help.</td>
+  </tr>
+</table>
+
+## See the results in game
+
+Captured on a real PS5, after Save Garage took one save to **100% completion**, maxed its money, filled the garage and
+the compendium, and unlocked every outfit for both characters. Click any shot to see it full size.
+
+<p align="center">
+  <img src="docs/media/100pct-completion.jpg" alt="The game's own Progress and Stats screen reading 100.0% completion: story 100%, optional tasks 100 of 100, gang operations 39 of 39, and every heist category completed" width="88%">
+  <br><b>100% completion</b> on the game's own Stats screen — story, optional tasks, gang operations and every heist category.
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/media/lucia-outfits-clean.gif" alt="Lucia cycling through her saved outfits one after another: police, diver, jumpsuit, officer and dirt-bike gear" width="100%"><br><b>Lucia's saved outfits</b>, dropped straight into her slots.</td>
+    <td width="50%" valign="top"><img src="docs/media/jason-outfits-clean.gif" alt="Jason cycling through his saved outfits one after another: police, costume party, mascot, SWAT, diver and football kit" width="100%"><br><b>Jason's saved outfits</b>, dropped straight into his slots.</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/media/money-2million.jpg" alt="The in-game HUD showing a bank balance of $2,000,000" width="100%"><br><b>Money maxed</b> — $2,000,000 in the bank.</td>
+    <td width="33%" valign="top"><img src="docs/media/vehicles-compendium.jpg" alt="The vehicle compendium pages filled in" width="100%"><br><b>Vehicle compendium</b> filled in.</td>
+    <td width="33%" valign="top"><img src="docs/media/rhino-tank-ocean-drive.jpg" alt="A Rhino Tank parked on Ocean Drive at the waterfront" width="100%"><br><b>A Rhino Tank</b> parked on Ocean Drive.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/media/collectibles-cards-24.jpg" alt="The collectible card screen showing the full set, 24 of 24 found" width="100%"><br><b>Collectible cards</b>, the full set 24/24.</td>
+    <td width="33%" valign="top"><img src="docs/media/activities-72-medals.jpg" alt="Shooting ranges showing every medal earned, 72 of 72 across 6 ranges" width="100%"><br><b>Shooting ranges</b>, every medal (72/72).</td>
+    <td width="33%" valign="top"><img src="docs/media/challenges-complete.jpg" alt="The combat challenges screen with every challenge complete" width="100%"><br><b>Combat challenges</b>, all complete.</td>
+  </tr>
+</table>
+
+## Contents
+
+- **Using it:** [What you can change](#what-you-can-change) · [Other platforms](#other-platforms-experimental) ·
+  [Before you start](#before-you-start) · [How to use it](#how-to-use-it)
+- **Privacy and updates:** [What leaves your computer](#what-leaves-your-computer) ·
+  [Signing in to GarlicSaves](#signing-in-to-garlicsaves) · [Updates](#updates)
+- **Help:** [Good to know](#good-to-know) · [Troubleshooting](#troubleshooting) · [Linux notes](#linux-notes) ·
+  [Run from source](#run-from-source)
+- **Project:** [Related](#related) · [Community](#community) · [Support, contributing and citing](#support-contributing-and-citing) ·
+  [Credits and licence](#credits-and-licence)
+
+## What you can change
+
+Save Garage is a complete editor for **GTA VI story-mode saves** — the autosave and every manual slot — and most of what
+it does takes a single click. The headline features:
+
+- **Reach 100% game completion in one pass.** The **Completion** tab marks every stunt, discovers every animal, weapon
+  and vehicle in the compendium, finishes challenges, races, ranges, video games and collectibles, reveals the whole
+  map, unlocks the 61 story cheats, and works out the 100% figure the way the game does. A PS5 test with every option in
+  one go made the game's own Stats screen read **100.0% completion**.
+- **Fill your garage from more than 330 vehicles.** The **Garage** editor parks any of the game's cars and bikes, plus
+  the three edition cars, into the free spots of the garages your save owns, up to the game's limit of 40, and a
+  **Discover all** reaches every vehicle in the compendium. Change the **licence plate** of a car already parked in your
+  garage. Nothing is bought and no money is spent.
+- **Unlock all clothing, and the saved outfits.** The **Wardrobe** adds every garment, in every colour, for Lucia and
+  Jason, and **Unlock all clothing for both** picks the lot in one click. An experimental **Saved outfits** option drops
+  ready-made outfits into each character's empty outfit slots (PS5-tested for both: the game lists them and they can be
+  worn).
+- **Max your money.** Set the bank, Family Savings and cash for both characters to what the game allows, with **Make it
+  spendable** to keep it so. An experimental **BuckMe** option pushes money past the tier cap, for players who want to
+  try spendable money beyond what the game normally stores — not yet confirmed spendable on a PS5.
+- **Every weapon, with its finishes and parts.** Add the guns a character doesn't carry yet, each built the way the game
+  builds a gun you buy. An experimental panel then gives a character's guns every finish (camo or kit) and extra part
+  seen in the reference saves, and fills in the weapons compendium.
+- **Set all 54 profile awards, and max every stat.** Mark all 54 profile awards done and set the save progress behind 14
+  of the 55 trophies — the game still decides whether to award a trophy — while **Max all stats** raises every stat that
+  has a limit. Both are experimental.
+- **Stats, trophies, the world and more.** 90 named stats, the trophy counters, the four capacity bars, health and
+  armour, the time of day, a full map reveal across all 889 regions, relationships, skills and character levels — each
+  one labelled by how far it has been tested.
+
+Each area is labelled by how far it has been tested, and you can see it all working on a real PS5 in
+[See the results in game](#see-the-results-in-game). The full breakdown — exactly what each area sets, and how safe it
+is — is in the table below.
+
+| Area | What | Status |
+|---|---|---|
+| **Money** | Bank account, Family Savings and cash for Lucia and Jason. Family Savings goes up to about $2,000,000. The bank goes up to what its own money boxes hold at your point in the story, because shops spend from those: $2,000,000 once BuckMe gives the Premium account. An experimental option goes past them with up to 100 extra $85,000 stacks ($8,500,000 more), but the game may not let you spend that money. A second experimental option, **BuckMe pending**, adds spendable money past that tier cap through the bank's own pending-deposit queue — the deposits the game is still clearing into checking — kept in one inventory slot and split into ledger chunks that clear as checking room opens up. Cash goes up to $20,000. | Tested on PS5; the $85,000 stacks are experimental, and a player couldn't spend them (issue #8); BuckMe pending deposits are experimental and not tested on a PS5 yet (issue #65) |
+| **Ammo** | Every ammo type each character is carrying, named the way the game names it, with one click to refill to a full load (for example 300 assault rifle rounds), the most the game keeps; where the full load isn't known yet (grenades, sticky bombs, RPG and speargun ammo), up to 9,999. Also lists the weapons each character carries, and adds guns a character doesn't have yet: 15 for Lucia plus the grenade and sticky bomb, and 16 for Jason, each with the kit and default parts the game gives a gun you buy. An experimental panel can also give a character's existing guns every finish (camo or kit) and extra part seen in the reference saves, and fill in the weapons compendium (see [Good to know](#good-to-know)). | Ammo tested on PS5: the game keeps up to a full load and cuts larger amounts back to it. Adding guns tested on PS5: they show up in the loadout, as bought guns do; the finishes, extra parts and compendium discovery are experimental and not tested on a PS5 yet |
+| **Consumables** | On the Ammo tab: fills Lucia's and Jason's Adrenaline, Zombix, Cigarettes and Macizo Cigars to the most a character carries (3, 5, 40 and 3), one at a time with **Max** or all at once with **Max all consumables**. A character who has none of one gets them too, which takes one inventory slot. | Lucia's Adrenaline and Zombix tested on PS5; Jason's consumables, and Lucia's Cigarettes and Macizo Cigars, not tested yet |
+| **Wardrobe and gear** | Adds clothing in every colour, makeup, piercings, hair, tattoos, phone cases and mods, weapons, edition items and weapon parts to Lucia's or Jason's inventory, from a catalogue of every item seen in a save, by category with a search. Nothing a character already has is added again, and nothing is worn or fitted: do that in the game. One click adds everything for a character, and **Unlock all clothing for both** picks every garment for Lucia and Jason at once — clothing, accessories and piercings, nothing else. Most items were only seen in saves another tool had edited, so the game may drop some; the list says which are from a game-written save. The page counts what the picks add, because the Autosave can only grow so far (2,080,000 bytes). Behind an Experimental switch, **Saved outfits** copies the saved outfits of two finished saves into Lucia's and Jason's empty outfit slots (thanks to slaysohard on Discord for the saves). | Clothing tested on PS5: it shows in the wardrobe once the save loads. Saved outfits (experimental) tested on PS5 for Lucia and Jason: the game lists them and they can be worn. The other items, and whether everything stays after the game saves and loads again, not tested yet |
+| **Garage** | Parks cars in free spots of the garages the save owns, picked from the game's vehicles, each in a spot you can choose; adds the three edition cars (the GTA+ Elegy, the Ultimate Edition Dominator Buggy and the '55 Stanier); gives garages and properties, with the $0 "Vice City Real Estate" record the game writes for a purchase; and changes the plate of a car parked in your garages. Up to 40 vehicles, as the game allows. Safehouses, impound lots and garages that are never on sale are behind an Experimental switch. Nothing is bought and no money is spent. | A car added with a record tested on PS5: the game delivered it. Changing a parked car's plate tested on PS5. A plate for a car you add isn't working yet: when you call the car with the phone, the game gives it a plate of its own. The other cars, properties and parking spots not tested yet; the properties behind the switch are experimental |
+| **Stats** | 90 stats named the way the game's own stats screens name them: 100% completion, time played, health, stamina and focus overpowers and buffs, distance, money earned, wanted stars, kills, shots fired, vehicles stolen, fish caught and more. Each one has a sensible maximum: the game's own total where there is one (130 stunt jumps, 80 challenges, 8 vaults), otherwise a cap far above a long playthrough. Times stop at 596 hours per character, because the game's clock wraps past about 1,193 hours for both together. | Tested on PS5, except distances and the story and styles percentages; a PS5 showed 9,999 hours as 454, and 596 hours as written |
+| **Trophy counters** | Stunts, challenges, discoverables, collectibles, collectible cards and vaults robbed. | Tested on PS5 |
+| **Completion** | Marks every stunt done (jumps, base jumps, under-the-bridge flights and knife flights), discovers every animal and seen weapon in the compendium and every kind of shop and place on the map, completes challenges by category, adds all 8 gym memberships, completes the meditation spots, marks every robbery location and vault fully hit, records the fencing still missing, completes races, ranges, video games, pool, mini golf, drone trials and Bret's decks, scores all 100 basketball hoops, fills the vehicle compendium (base models, with a Discover all that reaches every vehicle — emergency, military, truck, industrial and off-road too, each counted on its own page as an all-cars-discovered save does) and marks every collectible card, luxury watch and identified magazine found (book swaps, magazine styles, cocaine flamingos, the underwater and WAiNK scan targets, Kenton's sets, the other collectibles, and counter-only optional tasks and gang operations as experimental options that make a save read 100% as the 100% reference saves do), each with the counters the 100% checklist reads, then works out the 100% figure the way the game does. Shows the game's whole 100% checklist, what each line can be set to, and the new 100% figure before you save. Also unlocks all 61 of the game's story cheats, with an option to use them before the story ends, and lists each one with what it does, its button sequence and whether this save has it. | A save with every option loads and plays on PS5, and the game's 100% screen shows every line as written, the experimental options included; a PS5 test with every option in one go made the game's Stats read 100.0% completion; gym memberships and map discoveries confirmed in game too. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium's own pages. Unlocking the cheats isn't tested on our PS5 yet (EizoVoid tested the same edit on a PS5) |
+| **World** | The time of day (the date stays the same), health up to overpowered, and full armour for both characters. Reveals the map: clears the fog of war from all 889 of the map's regions. For Lucia and Jason: fills the special meter, raises the skills (to 60, the most the game itself wrote, to 99, or to a value you pick; never lowered), sets the criminal profile, sets the strength (1 to 5), cardio and focus (1 to 4) levels, sets the health, stamina, melee and focus bars (0 to 100), and gives a character's vest full armour when it has none (the game shows armour only while the vest is worn), and can put the vest on in the save so the armour shows without a wardrobe visit. Sets their relationship within the limits the story allows at that point. | The time of day, health, armour, the vest and the map reveal tested on PS5 (the armour shows once the vest is on), and the four bars; the special meter and putting the vest on in the save not tested yet; skills, criminal profile, levels and relationship are experimental |
+| **All stats** | Every one of the 23,760 stats in the save, searchable, with the game's own wording for the stats it shows and recovered names for most of the rest. Where a real name is still unknown, a plain description of what the stat holds is shown instead, so 99% of the rows in a full-story save read as words. | Can break your save |
+| **Save data** | Every section of the save, with names for 64 of the 82 sections and 610 of the 843 keys. Values that are the ID of a known item, stat, place, mission, news article or social media post show its name or opening words. Any number or true/false value can be changed; text, the story flow, heists, vehicle records and the map's fog stay read-only, and the fields the World tab edits keep to its limits. | Can break your save |
+| **Trophies** | The PS5 trophies themselves are not editable. The Trophies page sets the save progress behind 14 of the 55 (checklist lines, stunts, the map, both characters' strength), and can mark all 54 profile awards done, which a 100% completion save holds complete — now on an ordinary played save too, not only the fully complete reference saves the edit was built against. The game decides whether to award a trophy. Strength and the awards haven't been tested on a PS5. | Experimental |
+| **Max all stats** | The Stats tab's Max all stats raises every stat that has a limit to it, never lowers one, and leaves the percentages to the Completion tab. Each value goes through the ordinary stats edit that PS5 tests kept, but the bulk button itself is new. | Experimental |
+| **Languages** | The app in English (the default), Deutsch, Nederlands, Français, Español, Português (Brasil), Italiano, Polski, Русский, العربية (right to left), 日本語, 한국어 and 中文（简体）. Pick one at the top of the page; the choice is remembered. Names from the game stay as the game writes them. The translations were made with the help of AI, not by native speakers, so corrections are welcome as an issue or pull request (`ui/i18n/<language>.json`). | |
+
+Every edit in the app carries one of those labels, so you always know how safe it is. Edits are always applied to
+your original save, and the original is backed up on your computer before anything changes.
+
+<p align="center"><img src="assets/screens/editor-money.png" alt="The Money tab: the BuckMe card, cash for Lucia and Jason, and the bank up to what its own money boxes hold" width="49%">&nbsp;<img src="assets/screens/editor-guns.png" alt="The Ammo tab: picking guns Lucia doesn't have yet, with a picture of each" width="49%"></p>
+<p align="center"><img src="assets/screens/editor-completion.png" alt="The Completion tab: the game's 100% checklist, from 67.51% to 89.81% after picking everything" width="49%">&nbsp;<img src="assets/screens/editor-world.png" alt="The World tab: Lucia's special meter, skills, and her strength, cardio and focus levels as rings with Lower and Raise" width="49%"></p>
+
+## Other platforms (experimental)
+
+Save Garage also opens GTA VI story saves from an **Xbox Series**, **VIctory** and **Whiplash**, edits them in every
+section above, and writes them back for their own platform or converts them for another. None of it has been tested on
+those platforms yet, nor a save from one of them on a PS5, so the app marks it "Experimental, not tested yet".
+
+- **Open a save file** (on the Connect, Download and Edit steps, under "Open a save on this computer") takes a decrypted
+  PS5 save, an Xbox cloud save download (its folder), an Xbox "Save Game Data" file, a VIctory save or the zip that
+  F1, then EXPORT SAVE makes, or a Whiplash save or a backup of the game's `7952987A` folder: a file, a folder or a zip.
+  It says which platform the save is from, and asks when the file alone can't tell.
+- **The key file:** these saves are encrypted by the game, and Save Garage doesn't include the values that unlock them.
+  It reads them from `gta6_save_tool.py` in alfizari's [GTA-6-Save-decrypt](https://github.com/alfizari/GTA-6-Save-decrypt)
+  and checks them against a fingerprint; nothing in the file is run, and only the values are kept. Click **Download the
+  key file** (that one file, from GitHub, only when you click) or **Load the file myself**.
+- **Back to each platform:** for VIctory, an import zip that keeps your other saves and your profile (put it in
+  VIctory's Saves folder, then F1, then IMPORT SAVE); for Whiplash, your backup with the save in it, to put in place of
+  the `7952987A` folder with the game closed (Whiplash has no published import; a build with F1, then IMPORT SAVE, takes
+  the VIctory zip); or just the slot's folder, for either. For an Xbox, the edited Save Game Data and Save Game Header
+  files, for PC builds. **Saves can't go back onto an Xbox console yet**: Xbox cloud storage refuses uploads from other
+  apps.
+- **From an Xbox to a PS5:** on the Xbox, play and go back to the Home screen so the save reaches the cloud; download
+  your own cloud save on a computer with a read-only tool such as
+  [xbox-cloud-save-downloader](https://github.com/ardax12/xbox-cloud-save-downloader) (you sign in on Microsoft's own
+  page; Save Garage never sees your Microsoft account and doesn't include or run the tool); open its folder here; then
+  click Prepare to send to the PS5, open a download of your PS5, choose the save it replaces and send it back as usual.
+  The same goes for a save from VIctory or Whiplash. Put the originals back undoes it.
+
+## Before you start
+
+- A PS5 with GTA VI (PPSA01547, PPSA38500 or PPSA29660). Tested on system software 14.23.
+- A Windows 10 or 11 PC, a Mac, or a Linux computer on the **same home network** as the PS5.
+- An internet connection: decrypting and re-encrypting the save runs on the [GarlicSaves](https://garlicsaves.com) service.
+- A GarlicSaves account. From version 1.30.0 Save Garage asks you to sign in to GarlicSaves once on each computer (see
+  [Signing in to GarlicSaves](#signing-in-to-garlicsaves)).
+
+## How to use it
+
+The same steps with pictures, and a fix for every error message, are in the
+[guide on savegarage.dev](https://savegarage.dev/guide).
+
+1. **Download and start Save Garage** from [Releases](../../releases/latest). Your browser opens the editor at
+   `http://127.0.0.1:7283`. Keep the small Save Garage window open while you use it.
+   - **Windows:** unzip `MoonSlot-…-windows-x64.zip` and double-click **Start MoonSlot.bat**. Everything it
+     needs is inside the folder. If SmartScreen appears, click More info, then Run anyway. When Windows Firewall asks
+     about Python, allow it on private networks: the PS5 needs to reach your PC.
+   - **Mac:** unzip `MoonSlot-…-macos.zip` and double-click **Start MoonSlot.command**. The first time, macOS blocks it:
+     open System Settings, then Privacy & Security, and click Open Anyway (on macOS 14 and older, right-click it and
+     choose Open instead). It needs Python 3.9 or newer ([python.org](https://www.python.org/downloads/macos/)) and sets
+     itself up on the first start. Allow access to devices on your local network when asked.
+   - **Linux:** unpack `MoonSlot-…-linux-x64.tar.gz` and run `./MoonSlot --open`. See [Linux notes](#linux-notes).
+2. **Connect.** Click Find my PS5, or type its IP address.
+3. **Sign in to GarlicSaves (once per computer).** Choose **Register with GarlicSaves**, create an account on the website, then return and click **Sign in to GarlicSaves**. If you already have an account, click **I already have an account**. Save Garage shows a code; click Open
+   GarlicSaves (or open the address it shows on your phone), sign in to your GarlicSaves account there and enter the
+   code. Save Garage carries on by itself once you have approved it.
+4. **Pair (once per console).** Click Start pairing, then on the PS5 go to Settings, then System, then System
+   Software, then Data Transfer, and pick **Save Garage Pairing**. The PS5 says it can't transfer data. That's
+   expected: pairing has already happened.
+5. **Download.** In GTA VI, save your game and go back to the PS5 home screen. Click Download save. When the app
+   asks, hold the PS5 power button for about one second, then let go (it beeps after you let go; holding it longer
+   turns the PS5 off). The console restarts into transfer mode, and again when the download is done. If more than one
+   account on the PS5 has a GTA VI save, the app asks which account's save to edit; pick one straight away, while the
+   PS5 waits in transfer mode.
+6. **Edit.** Pick a save (the autosave is what Continue loads), change what you want and click Save edits.
+   Each save keeps its own values, and the game starts on the autosave. To have the same edits in other saves,
+   click **Copy to other saves**, tick them and click Copy edits, then save them all in one go. Each edit goes
+   to the same thing in each save, up to what that save allows.
+7. **Send back.** Delete the GTA VI save on the PS5 (it won't overwrite an existing one): Settings, then Saved
+   Data and Game/App Settings, then Saved Data (PS5), then Upload or Delete from Console Storage, then Delete.
+   Then click Send save to PS5 and on the PS5 open Data Transfer, pick **Save Garage** and choose Start Transfer.
+
+<p align="center"><img src="assets/screens/connect.png" alt="Step 1, Connect: find your PS5 on the home network, and what you can change" width="49%">&nbsp;<img src="assets/screens/send-back.png" alt="Step 6, Send back: what is being sent and every save that goes back" width="49%"></p>
+
+Start small: change a couple of things, send the save back and check it loads before you change more. If a save
+won't load, delete it on the PS5, click **Put the originals back** and send again.
+
+## What leaves your computer
+
+Your save is encrypted with a key that never leaves the PS5, so Save Garage sends the encrypted save to the
+[GarlicSaves](https://garlicsaves.com) service to decrypt it, and the edited save to re-encrypt it for your account.
+That upload includes your PSN account ID, which is stored in the save. GarlicSaves runs the work on PS5 consoles of
+its own. Its consoles also work out the keys for each Data Transfer session. Every request to GarlicSaves carries the
+key of your GarlicSaves sign-in (below), so GarlicSaves knows which account it works for.
+
+Nothing else is uploaded. The editor runs only on your computer, and by default only your computer can open it.
+In packaged builds, downloads and their original backups are stored in the `saves` folder beside the launcher.
+Extract the package to a writable folder. Source runs keep saves in `data`.
+
+## Related
+
+- [GTA 6 hash database](https://github.com/NotHGM/gta6-hash-database): every name Save Garage has decoded (stats, items,
+  vehicles, missions, save keys) with the evidence for each, plus 1.1 million GTA VI hashes from the community's name
+  lists, as searchable text tables.
+
+From version 1.30.0, Save Garage also asks GitHub whether a new version is out (see [Updates](#updates)). That request
+carries nothing about you, your PS5 or your saves.
+If you click Download the key file (for saves from other platforms), it downloads that one file from GitHub; that request
+carries nothing about you or your saves either.
+
+## Signing in to GarlicSaves
+
+**Why.** GarlicSaves now requires each app installation to be authorised with your own GarlicSaves account. Until
+version 1.29.1, every copy of Save Garage sent the worker key that GarlicTransfer used to have built in; GarlicSaves
+has revoked that key, so those versions can no longer download (1.29.1 says "GarlicSaves isn't accepting key
+requests"). From 1.30.0 Save Garage signs in the way GarlicTransfer 0.4.0 does, with GarlicSaves' device authorisation:
+
+<p align="center"><img src="assets/screens/signin.png" alt="The Sign in step: the code to enter on GarlicSaves" width="88%"></p>
+
+1. Choose **Register with GarlicSaves** to create an account, then return and click **Sign in to GarlicSaves**. Existing users can click **I already have an account**. Save Garage asks GarlicSaves for a code, as an
+   installation called "Save Garage" (nothing about your computer).
+2. Click **Open GarlicSaves**, or open the address shown on another device, sign in to your GarlicSaves account and
+   enter the code. The code works for up to 10 minutes; the page counts down.
+3. Save Garage checks every few seconds and carries on by itself once you have approved it. Cancel stops it.
+
+You do this once on each computer. Pairing, downloading, saving edits and sending saves back all go through
+GarlicSaves, so until you are signed in the page shows the Sign in step instead of starting them.
+
+**What is stored where.** GarlicSaves gives Save Garage on this computer a worker key of its own, with an installation
+ID and your GarlicSaves username. Save Garage keeps the three as `"garlicSaves"` in `config.json` in its data folder
+(see [What leaves your computer](#what-leaves-your-computer) for where that is), a file only you can read: mode 600 on
+macOS and Linux, and on Windows the data folder is your own. The key goes to GarlicSaves only, with each of its
+requests (it is handed to curl on its standard input, not on its command line). It never appears on the page, in Show
+details or in an error message; the page shows your GarlicSaves username, and only on your computer. Updates never
+touch `config.json`, so you stay signed in when Save Garage updates itself or puts an older version back. The
+`workerKey` setting of earlier versions is no longer used.
+
+**Signing out.** Go to the Sign in step and click **Sign out**. Save Garage forgets the key on this computer (it
+takes `"garlicSaves"` out of `config.json`); it doesn't tell GarlicSaves. To use Save Garage again, sign in again.
+
+**When GarlicSaves refuses the sign-in.** If GarlicSaves turns the key down (the sign-in was turned off or has
+expired), the download, edit or send stops with "GarlicSaves refused your sign-in", the top of the page says "GarlicSaves
+sign-in refused", and a **Sign in again** button gets you a new key.
+
+## Updates
+
+From version 1.30.0, MoonSlot keeps itself up to date. When it starts, and every 6 hours while it runs, it asks
+GitHub for the latest release. When there is a newer version, it downloads it in the background, checks it (below) and
+installs it the next time you start MoonSlot. **Restart now**, at the bottom of the page, does that straight away;
+it can't be used while a download, an edit or a send is running. If the new version doesn't start within 90 seconds,
+or stops before it does, MoonSlot puts the old version back by itself and stays on it. The previous version is kept:
+in `MoonSlot/.update/previous` on Windows and macOS, and next to the folder with the Linux build (`.MoonSlot.previous`
+for a folder called `MoonSlot`). The bottom of the page says what is happening and links to the release notes.
+
+**What it contacts.** `api.github.com`, for the latest release of this project, and `github.com` for that release's
+files (GitHub passes downloads on to its file servers, such as `release-assets.githubusercontent.com`). The requests
+carry no account, token or cookie, and nothing about you, your PS5 or your saves: just a fixed User-Agent,
+`MoonSlot-update-check (+https://github.com/HelloMoon-1/save-garage)`. GitHub sees your IP address, as it would for any
+web page. They go through the same proxy as
+the rest of MoonSlot. A download only happens when there is a new version.
+
+**How to turn it off.** Untick **Update automatically** at the bottom of the page. MoonSlot then contacts GitHub only
+when you click **Check for updates**, and only tells you that a new version is out; an update it had already downloaded
+is dropped and not installed. The setting is saved as `"autoUpdate": false` in `config.json` in the data folder above.
+
+**How the signing protects you.** Every release from 1.30.0 on comes with `SHA256SUMS.txt`, the SHA-256 of each
+download, and `SHA256SUMS.txt.sig`, an Ed25519 signature of that list, made with a key that only the maintainer holds
+and that never leaves their computer. MoonSlot has the public half built in, and it installs an update only when:
+
+- the signature matches that key;
+- the download's SHA-256 matches the signed list, and every file the list names carries the new version number;
+- the version is newer than yours (it never goes back, so an old release can't be passed off as a new one), and the
+  release is published, not a draft or a prerelease;
+- the archive holds only ordinary files inside its `MoonSlot` folder (no links, no `..`, no absolute paths), within
+  size limits.
+
+So even someone who took over the GitHub account, GitHub's download servers or your network couldn't make MoonSlot
+install anything the maintainer didn't sign. A release that fails a check is not installed, and the page says why.
+You can check a release yourself with OpenSSL 3: save this public key as `moonslot-release.pem` (its fingerprint, the
+SHA-256 of the 32 key bytes, is `5bce5dcbfbb14119ab37762c19f26beb8778a263d2babb173b5582ad8e8608df`)
+
+```text
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAWmamnS4PF+PM8YdqY4Bk9bo98SWlWIEJBf5axE734yQ=
+-----END PUBLIC KEY-----
+```
+
+and run, in the folder with the downloads:
+
+```
+openssl pkeyutl -verify -pubin -inkey moonslot-release.pem -rawin -in SHA256SUMS.txt -sigfile SHA256SUMS.txt.sig
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
+**What it updates.** The Windows and macOS downloads (the app files and launchers in the `MoonSlot` folder; files of
+your own there are left alone) and the Linux build (the whole folder, so only a folder that holds nothing but the
+download's files). If a new version needs a different Python than the one in your Windows folder, or other Python
+packages on a Mac, the page says a new version is out, with a link, and you download that one yourself. When you run
+MoonSlot from a git checkout, or from any folder that isn't laid out like a download (or that it can't write to), it
+never changes a file and only tells you a new version is out. It doesn't install, or put anything back, while another
+copy of MoonSlot is running. What it did is logged in `update/update.log` in the data folder. An update or a
+rollback changes only the app's own folder and its working files in `update` in the data folder, never your saves,
+backups or GarlicSaves sign-in.
+
+## Good to know
+
+- **Money is capped by the game.** Each account holds money in boxes of a fixed size. Family Savings gets the larger
+  boxes the game itself uses for savings goals. The bank stays within its own boxes, because shops only spend money
+  from those: versions before 1.24.0 put extra money in Family Savings boxes under the bank, which BuckMe showed but
+  shops couldn't spend (issue #3). Editing the bank again, or **Make it spendable** on the Money tab, moves it back.
+  Those boxes also raise BuckMe's limit by up to $1,900,000, even when empty, because the game counts every box under
+  the account (issue #19). Since 1.33.1 the Money tab says so, and **Fix the BuckMe limit** takes them out of the bank
+  so the limit is the game's own again (**Make it spendable** does that too). Not tested on a PS5 yet.
+  Past its boxes, the bank can also take $85,000 stacks under its $85,000 box, which BuckMe shows in the balance.
+  Versions 1.26.0 to 1.30.0 put anything past the boxes in such stacks, but they may not be spendable: a player on
+  1.30.0 with about $2,000,000 in the bank couldn't make a $150,000 phone payment (issue #8). Since 1.30.1 the stacks
+  are an experimental option on the Money tab, off by default, until a PS5 shows the game spends them. Since 1.32.1
+  Save Garage adds at most 100 stacks ($8,500,000 on top of the boxes): a player who filled the bank to $273,630,000,
+  3,218 stacks, found the game nearly froze whenever it paid, until the bank went back to its own boxes (issue #21).
+  Each stack also takes one inventory slot, and Save Garage always leaves 300 free. An early save, before the story
+  gives the bank its $85,000 box, has no stacks. A bank already past its boxes shows how much of it is in stacks, and
+  **Make it spendable** sets it to what its boxes hold, emptying the stacks; that also fixes a save with thousands of
+  them. Cash stays at the $20,000 wallet.
+- **A balance of 0 can't be edited.** The game doesn't store it. Get a little money in the game, save and download again.
+- **Only ammo you carry is listed.** Pick some up in the game first to add a new type.
+- **Adding guns works like buying them.** A gun is built row for row the way the game wrote guns that were bought in a save:
+  the weapon, its standard kit and default parts, and its place in the list of weapons a character has owned. Only
+  guns the game wrote with nothing but their default parts in a save Save Garage was built from are offered: 15 for
+  Lucia plus the grenade and sticky bomb, and 16 for Jason. The others were only ever seen with bought mods or mission
+  kits, so they aren't offered yet: the assault, battle, carbine and special rifles, the GPMG and combat MG, the .50,
+  military and polymer pistols, the civilian, long and magnum revolvers, the pump-action shotgun and the short
+  shotguns, the micro and tactical SMGs and the short compact SMG, both sniper rifles, the carbine, hunting and
+  sporting tactical rifles, both bats, and Lucia's civilian pistol. Guns come without ammo (buy or pick some up, then
+  refill it on the Ammo tab); the grenade and sticky bomb come with 5 and 4. A gun the compendium doesn't list yet is
+  added to it too, as the game does, which can raise STANDARD ISSUE WEAPONS and the 100% figure. Nothing a character
+  has is changed, each gun takes a few inventory slots (300 are always left free), and an inventory that already
+  breaks one of the game's rules is left alone. Tested on a PS5: the guns show up in the loadout, as guns you buy do.
+- **Finishes, extra parts and discovery (experimental).** Guns a character has can be given every finish (camo or kit)
+  and every extra part the reference saves show for that gun, and the weapons compendium can be filled in with every
+  weapon and finish those saves list as discovered. The data (`engine/gunvariants.py`, hashes only) comes from decrypted
+  game saves through `scripts/gen_gunvariants.py`: about 90 finishes seen under guns, 40 more that the game's text names but
+  no save shows (a separate switch), about 300 extra parts, and recipes for 23 more guns (some as the one-finish shape the
+  game writes for a gun the story gives you, some as a bare weapon row). Written only where the layout matches and read back
+  and checked; not tested on a PS5 yet.
+- **Consumables go up to the most the game has been seen to save.** The save keeps no limit for them, so Save Garage
+  writes the highest amounts the game wrote itself, never more: 3 Adrenaline, 5 Zombix, 40 cigarettes (two packs) and
+  3 Macizo Cigars, the same for both characters in our own game saves, from the earliest on, and in two finished saves
+  from other consoles. Other pocket items, such as the vape, aren't offered until a game save shows the most of them,
+  and food and drinks are kept at the safehouse, not carried. Thanks to Cy9oz for asking (issue #44).
+- **Cheats: 61 of the game's 62.** Since 1.36.0 the Completion tab unlocks GTA VI's story cheats the way the game
+  does when you meet a cheat's condition: it marks each one in the save's unlock list and completes its tracker
+  (EizoVoid's mapping, tested by its author on a PS5; not tested on ours yet). The 62nd, Super Jump, has no known
+  unlock entry yet. Using a cheat in the game turns off trophies and saving for that session.
+- **The map reveal covers all 889 regions.** The 52 named regions and 837 smaller areas: 670 found in our own game
+  saves and 167 more from two game-written saves that reveal the whole map (thanks to slaysohard on Discord for the
+  save). Regions are only ever added, and none the save already has is changed. Tested on our PS5: the whole map shows
+  as explored.
+- **Skills, the criminal profile and the relationship are experimental.** No save the game wrote has more
+  than 60 in a skill; 99 is what GarlicSaves writes and reports working in the game. Skills and the special meter are
+  only ever raised. The criminal profile is the game's temperament score (Professional, Hardened, Violent, Psycho,
+  Irredeemable); which score gives which profile isn't known yet, and a new game starts Lucia at -25. A vest gets its
+  full armour (150) only when the character owns one and has no armour. The game keeps a vest's armour while it is off and
+  shows armour only while the vest is worn; tested on a PS5: with the vest put on at a wardrobe, the armour shows.
+  **Wear the vest** is experimental: it puts the vest on in the save (the two marks the game writes for a worn vest -
+  EquippedFlags on the wardrobe row and the vest in the outfit worn now) so the armour shows without a wardrobe visit, but
+  equipping in the save rather than at a wardrobe isn't PS5-tested yet, so the game may still need a wardrobe visit once.
+  The relationship can be changed only when
+  the story hasn't locked it, and only within the limits it sets. None of the others has been tested on a PS5 yet.
+- **Strength, cardio and focus levels are experimental.** The game keeps each level twice, in the stats and in the
+  character's physique record, and the copy in the stats alone doesn't last: the game reads the other one when the save
+  loads (found by ShujiJaeger, HelloMoon-1/save-garage#4). Save Garage sets both, and a level it changes starts from
+  the beginning of that level. Not tested on a PS5 yet.
+- **The four bars (health, stamina, melee and focus capacity) were checked on a PS5.** Each is kept in four places (two
+  attribute slots, plus the stats' points and rank); Save Garage sets all four to the same value, up to 100. A save
+  edited to 100 kept those values after the game loaded it and wrote it back. This changes the length of the bar, not
+  the level above and not the special meter, which the game rewrites when it saves.
+- **Turn off PS Plus auto-sync for GTA VI** while you test an edited save, so it can't replace your cloud backup.
+- **Trophies can't be written by a save editor.** Spending money you added still unlocks money trophies the normal way.
+  Trophy-hunting sites such as PSNProfiles may flag trophies earned with a save editor.
+- **Online play isn't affected.** Save Garage edits story-mode saves only.
+
+## Troubleshooting
+
+Save Garage has these answers built in, offline and in every language it has: click **Help** at the top of the page.
+
+More answers, named after the exact messages the app shows, are in the
+[guide's troubleshooting](https://savegarage.dev/guide#troubleshooting) and the [FAQ](https://savegarage.dev/faq).
+
+| Problem | Fix |
+|---|---|
+| The PS5 doesn't list Save Garage Pairing | Check the PS5 and computer are on the same network, and that your firewall allows TCP 1004-1005 and UDP 1006 from the PS5. |
+| Pairing or sending fails at once with a permission error | On Linux, ports below 1024 need permission. See [Linux notes](#linux-notes). |
+| Ports 1004 to 1006 are in use | Close any other save-transfer tool or second copy of Save Garage. |
+| The PS5 says there's nothing to transfer (CE-120064-3), or sending back says "The PS5 stopped before any file arrived" | A GTA VI save is still on the console. Delete it, then open Data Transfer again. The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason: from 1.37.0, download once, even if no GTA VI save is found, then send back again. |
+| Sending back shows "This transfer needs IPv6 on the local network" | Some PS5 consoles on 14.23 fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter the computer uses for the PS5 and says how to turn IPv6 on for it (it's on by default on most computers). Leave the page open, turn it on, then search again on the PS5 and select Save Garage. Nothing needs to change on the router. |
+| Sending back fails with NW-102248-7, NW-102264-5 or NW-102254-4, or stops after "PS5 connected" | Update Save Garage first (1.31.0 fixed NW-102248-7 on some consoles). Then: turn off any VPN or proxy on the computer, including "TUN" or "system proxy" modes; keep the PS5 and the computer on the same home network, not guest Wi-Fi (a phone hotspot for both is a quick test); turn IPv6 on for the network adapter; set the Windows network to Private and allow Python, or add the rule in [docs/transfer-network.md](docs/transfer-network.md); and add an exception for Save Garage in any security suite. If it still fails, turn on **Send over IPv4** on the Send back step (Experimental, from 1.37.2): some PS5s ask to get the save over IPv6, which some home networks block, and this gives them the answer older versions gave. Show details then says which answer the PS5 got. Running Save Garage as administrator isn't needed. |
+| A download says some saves couldn't be read | GarlicSaves now and then sends back a damaged copy of one save. Save Garage asks for it again twice; if it's still damaged, that save is left out and stays on the PS5 as it is, and the others can be edited. Downloading again later usually reads it. |
+| Decryption service offline | Check your internet connection. GarlicSaves may also be down for a while. |
+| A download stops with "GarlicSaves' key service didn't answer in time" | The GarlicSaves consoles that work out the transfer keys were busy. Before the power prompt, Save Garage tries once more by itself; if that fails too, wait a minute and download again. Nothing is wrong with your PS5. Show details lists how long the key service took and why, for example no worker free or a worker that took too long. |
+| A download or saving edits stops with "GarlicSaves is getting too many requests right now" | GarlicSaves takes only so many requests a minute from each sign-in's key. Before the power prompt, Save Garage waits as long as GarlicSaves asks, about a minute (the page counts down), and tries once more by itself. Otherwise, or if that is limited too, wait a minute and try again. Nothing is wrong with your PS5 or Save Garage. |
+| A download, saving edits or sending to another account stops with "GarlicSaves' servers are down or overloaded right now" | GarlicSaves, or Cloudflare in front of it, answered with a server error (HTTP 5xx). Save Garage asks a few times before it stops. Wait a few minutes and try again. Nothing is wrong with your PS5 or Save Garage. |
+| Pairing, a download, saving edits or sending stops with "GarlicSaves refused your sign-in" | GarlicSaves turned down the key of your sign-in: the sign-in may have been turned off, or it may have expired. Click Sign in again and approve Save Garage on GarlicSaves once more, then try again. |
+| Signing in says the code expired | Click Sign in to GarlicSaves again for a new code, and enter it on GarlicSaves before the time shown runs out. |
+| Version 1.29.1 or older stops with "GarlicSaves isn't accepting key requests from Save Garage's shared key" | GarlicSaves revoked that key. Update to 1.30.0 or newer and sign in to GarlicSaves. |
+| A download stops with "The PS5 didn't answer" | Go back to the PS5 home screen, close any other save-transfer tool so Data Transfer is free, and try again. |
+| A download stops with "The power-button wait timed out" | Download again, and when the app asks, hold the PS5 power button for about one second within about 5 minutes, then let go. It beeps after you let go; holding it longer turns the PS5 off. |
+| The bottom of the page says "Update failed" | Nothing changed: Save Garage stays on the version you have. A download that didn't finish or failed a check is tried again at the next check (or click Check for updates); a version that didn't start isn't tried again. You can always download the new version yourself from [Releases](../../releases/latest). `update/update.log` in the data folder says what happened. |
+| The Linux `MoonSlot` folder is gone after a power cut during an update | Rename `.MoonSlot.backup` (named after your folder), next to where it was, back to `MoonSlot`. |
+
+## Linux notes
+
+With the Linux build, or when you run from source (below), Save Garage needs ports 1004 to 1006 for the PS5, and Linux
+keeps those for root. Allow them while you use Save Garage, and set it back afterwards:
+
+```sh
+sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004
+sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1024
+```
+
+To use the editor from another device on your network, start it with your computer's address, for example
+`python3 engine/main.py --host 192.168.1.20`. Only devices on that /24 network are allowed in.
+
+## Run from source
+
+Python 3.10 or newer and `curl` are required.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt          # Windows: .venv\Scripts\pip install -r requirements.txt
+.venv/bin/python engine/main.py --open             # Windows: .venv\Scripts\python engine\main.py --open
+```
+
+Options: `--port N` (default 7283), `--host ADDRESS`, `--allow NETWORKS`, `--no-browser`.
+
+For development and tests only, the environment variable `SAVEGARAGE_DEV_WORKER_KEY` gives Save Garage a GarlicSaves
+worker key to use in place of the sign-in.
+
+A git checkout never updates itself: it only shows at the bottom of the page when a new version is out.
+
+Release files are built on Linux with [`scripts/package_release.sh`](scripts/package_release.sh): a portable Windows
+folder with the official embeddable Python, a Mac launcher, and a self-contained Linux build, plus `SHA256SUMS.txt`.
+Each holds a `build.json` that tells the updater what kind of build it is. [`scripts/sign_release.py`](scripts/sign_release.py)
+signs `SHA256SUMS.txt` with the release key and checks the signature the way the app does.
+`scripts/build_windows.bat` and `scripts/build_macos.sh` make single-folder builds with PyInstaller on those systems.
+
+## Related
+
+- [savegarage.dev](https://savegarage.dev): the website, with the [step-by-step guide](https://savegarage.dev/guide),
+  [answers to common questions](https://savegarage.dev/faq),
+  [what's safe and how to check a download](https://savegarage.dev/safety) and the
+  [changelog](https://savegarage.dev/changelog).
+- [GTA 6 hash database](https://github.com/NotHGM/gta6-hash-database): every name Save Garage has decoded (stats, items,
+  vehicles, missions, save keys) with the evidence for each, plus 2.41 million GTA VI hashes from the community's name
+  lists, as searchable text tables.
+
+## Community
+
+Save Garage has an official Discord: a place to ask for help, share saves and findings, and hear about new releases.
+Everyone's welcome — **[discord.gg/7EMQKtMX48](https://discord.gg/7EMQKtMX48)**.
+
+## Support, contributing and citing
+
+- **Tips:** Save Garage is free and stays free. If it saved you hours, you can support its development with a tip on
+  [savegarage.dev/support](https://savegarage.dev/support).
+- **Problems and ideas:** open an [issue](https://github.com/NotHGM/save-garage/issues/new/choose); the form asks for what helps. Never attach a save
+  file: it contains your PlayStation account ID. Security or privacy problems go privately, as
+  [SECURITY.md](SECURITY.md) explains.
+- **Pull requests:** one topic each, story mode only. [CONTRIBUTING.md](CONTRIBUTING.md) covers what a pull request
+  needs, and the template has the checklist.
+- **Citing:** if you use Save Garage or its findings about the save format in your own work, cite it from
+  [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button gives APA and BibTeX).
+
+## Credits and licence
+
+### Built on
+
+| Project | By | Licence | What Save Garage uses |
+|---|---|---|---|
+| **[gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor)** | [CoreyLyu76](https://github.com/CoreyLyu76) | GPL-3.0 | Save Garage started from it: the local service, the money editor and the GarlicSaves client. |
+| **[GarlicTransfer](https://github.com/earthonion/GarlicTransfer)** | [earthonion](https://github.com/earthonion) | GPL-3.0 | Save Garage uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does. |
+| **[GTA-VI-61-CheatCodes-Unlocker](https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker)** | [EizoVoid](https://github.com/Eizovoid) | GPL-3.0 | Save Garage unlocks the 61 story cheats with its list of where the save keeps each one. |
+| **[gta6-ps5-to-victory](https://github.com/Noamb15/gta6-ps5-to-victory)** | [Noamb15](https://github.com/Noamb15) | MIT | Save Garage reads and writes the game's save container with code ported from it, for saves from an Xbox, VIctory and Whiplash. |
+
+The app also links to **[xbox-cloud-save-downloader](https://github.com/ardax12/xbox-cloud-save-downloader)** by
+[ardax12](https://github.com/ardax12) (MIT), without including it.
+
+### Contributors
+
+| Contributor | What they did | Pull requests and issues |
+|---|---|---|
+| **[HelloMoon-1](https://github.com/HelloMoon-1)** | PS5 Pro send-back support, the PS5 menu names in every language, troubleshooting for players in China, safer send-backs, reusing a download, saves on this computer, the transfer diagnostic, the save-padding fix, and the plate and spot-picker ideas. | [#10](https://github.com/NotHGM/save-garage/pull/10), [#14](https://github.com/NotHGM/save-garage/pull/14), [#18](https://github.com/NotHGM/save-garage/pull/18), [#23](https://github.com/NotHGM/save-garage/pull/23), [#35](https://github.com/NotHGM/save-garage/pull/35), [#31](https://github.com/NotHGM/save-garage/issues/31), [#32](https://github.com/NotHGM/save-garage/pull/32), [#33](https://github.com/NotHGM/save-garage/pull/33), [#34](https://github.com/NotHGM/save-garage/pull/34), [#40](https://github.com/NotHGM/save-garage/pull/40), [#42](https://github.com/NotHGM/save-garage/pull/42), [#41](https://github.com/NotHGM/save-garage/pull/41) |
+| **[ImNotTom](https://github.com/ImNotTom)** | The PS5 Pro findings behind the send-back fix. | [#10](https://github.com/NotHGM/save-garage/pull/10) |
+| **[NexusRisen](https://github.com/NexusRisen)** | Fixes for cash stats, edit ordering and GarlicSaves outages, and the plate idea. | [#38](https://github.com/NotHGM/save-garage/pull/38) |
+| **[ShujiJaeger](https://github.com/ShujiJaeger)** | The strength, cardio and focus levels and the capacity bars. | [HelloMoon-1/save-garage#4](https://github.com/HelloMoon-1/save-garage/issues/4), [#22](https://github.com/NotHGM/save-garage/pull/22) |
+| **slaysohard** (on Discord) | The fully unlocked save used to research garages, clothing, properties, the bank tier and the full map. | |
+
+The research, saves, reports and tests behind Save Garage, and where its artwork, fonts and icons come from, are
+credited in [CREDITS.md](CREDITS.md).
+
+### Licence
+
+Based on [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM, who wrote its save engine and research, every
+editor (money, stats, completion, world, guns and more), the GarlicSaves sign-in, the updater and the interface. This
+copy is a modified build, not the official one.
+
+Save Garage is free software under the [GNU GPL v3](LICENSE). It started from
+
+Save Garage, Copyright (C) 2026 NotHGM. It is free software under the [GNU GPL v3](LICENSE), with the additional terms in
+[NOTICE](NOTICE) that section 7 of the licence allows. In short, for the parts written by NotHGM:
+
+- a copy or modified version must keep the credit "Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)",
+  visible and as it is: the link to this repository may not be removed, shortened or pointed anywhere else;
+- a modified version must say clearly that it is modified and not the official Save Garage;
+- nobody may use the names "Save Garage" or "NotHGM" to ask for money for anyone else, or point Save Garage's own
+  support buttons and links to another payment page;
+- a modified version you distribute must use its own name and logo.
+
+A request, not a licence term: if you publish a version based on Save Garage, please keep a link to
+[savegarage.dev/support](https://savegarage.dev/support) next to the credit, so people can support the original.
+
+Save Garage is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Sony Interactive
+Entertainment. Grand Theft Auto and PlayStation are trademarks of their owners. Use it on your own single-player saves.
+Editing a save can break it, so keep your backups.
