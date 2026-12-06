@@ -148,47 +148,83 @@ class Garlic:
         return out_path
 
     # ---- 传输密钥推导 ----
-    def derive(self, client_hex, server_hex, timeout=42):   # 42 s comme Save Garage 1.42 (DERIVE_LIMIT)
-        """对冲请求：第一份 7 秒没回就再发一份，谁先回用谁。志愿者主机偶尔会慢到 1 分钟以上。"""
-        result = {}; done = threading.Event()
+    # 06/12 : strategie de Save Garage 1.44.2 (GarlicSaves) : au plus HEDGES demandes pour une meme poignee de main PS5,
+    # toutes sous la meme limite DERIVE_LIMIT. GarlicSaves sert sa file dans l'ordre et ne sait pas annuler : une demande
+    # de plus n'aide que si la derniere tourne deja sur une console depuis HEDGE_AFTER s (console lente) ou a fini sans
+    # cles (RETRY_AFTER s apres). Plus de nouvelle demande apres HEDGE_LAST s ; les demandes acceptees sont suivies jusqu'au bout.
+    # Une demande refusee (limite de debit, cle coupee) arrete les envois.
+    HEDGES, HEDGE_AFTER, HEDGE_LAST, RETRY_AFTER, DERIVE_LIMIT = 3, 7, 75, 3, 90
 
-        def one():
-            # 02/12 : leurs stats montrent 99 % de reussite ; nos echecs venaient du volume de requetes (relances toutes
-            # les 6 s, sondage toutes les 0,3 s). Une demande, sondage chaque seconde, une seule nouvelle soumission si echec.
-            t_end = time.time() + timeout
-            for attempt in range(1):            # plus de nouvelle soumission : les doublons font monter les limites (Save Garage 1.42)
-                if done.is_set() or time.time() >= t_end:
+    def derive(self, client_hex, server_hex, timeout=None):
+        """Cles de transfert (40 octets) pour une connexion PS5 : job ppr_derive sur GarlicSaves, relances selon HEDGES."""
+        start = time.monotonic()
+        deadline = start + (self.DERIVE_LIMIT if timeout is None else min(self.DERIVE_LIMIT, timeout))
+        result = {}; done = threading.Event(); lock = threading.Lock()
+        reqs = []                                # par demande : statut, depuis quand, fin sans cles
+
+        def left():
+            return deadline - time.monotonic()
+
+        def call(args, limit=20):
+            r = left()
+            if r <= 0:
+                raise GarlicError('key derivation expired')
+            return self._json(args, timeout=int(10 + min(limit, r)) + 1)
+
+        def one(req):
+            try:
+                j = call(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
+                          '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], limit=30)
+                if 'job_id' not in j:            # refus (limite de debit, cle coupee...) : plus aucun envoi
+                    with lock:
+                        result['refused'] = str(j.get('error') or j)[:120]
                     return
-                try:
-                    j = self._json(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
-                                    '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], timeout=40)
-                    jid = j['job_id']; tk = self._tok(j.get('job_token') or '')
-                except Exception as e:
-                    result.setdefault('err', repr(e)); continue
-                while time.time() < t_end and not done.is_set():
-                    time.sleep(1.0)
+                jid, tk = j['job_id'], self._tok(j.get('job_token') or '')
+                while not done.is_set() and left() > 0:
+                    time.sleep(1.0)              # GarlicTransfer et Save Garage sondent chaque seconde
                     try:
-                        st = self._json(tk + [self.server + '/api/v1/jobs/' + jid], timeout=20)
-                    except Exception as e:
-                        result.setdefault('err', repr(e)); continue
-                    if st.get('status') == 'done':
-                        try:
-                            r = self._json(tk + [self.server + '/api/v1/jobs/%s/result' % jid], timeout=20)
-                            out = bytes.fromhex(r['key1'] + r['key2'] + r['nonce1'] + r['nonce2'])
-                        except Exception as e:
-                            result.setdefault('err', repr(e)); break
-                        if len(out) == 40 and not done.is_set():
-                            result['v'] = out; done.set()
+                        st = call(tk + [self.server + '/api/v1/jobs/' + jid])
+                    except GarlicError as e:
+                        result.setdefault('err', str(e)); continue      # pas de reponse : le job continue, on redemande
+                    s = st.get('status')
+                    with lock:
+                        if s and s != req['status']:
+                            req['status'], req['since'] = s, time.monotonic()
+                    if s == 'done':
+                        r = call(tk + [self.server + '/api/v1/jobs/%s/result' % jid])
+                        out = bytes.fromhex(r['key1'] + r['key2'] + r['nonce1'] + r['nonce2'])
+                        if len(out) == 40 and left() > 0:
+                            with lock:
+                                result.setdefault('v', out)
+                            done.set()
                         return
-                    if st.get('status') == 'failed':
+                    if s == 'failed':
                         break
-        for wait in (0, 7):                     # 2e et derniere demande si rien au bout de 7 s (HEDGE_AFTER de Save Garage 1.42)
-            if wait and done.wait(wait):
-                break
-            threading.Thread(target=one, daemon=True).start()
-        done.wait(timeout)
+            except Exception as e:
+                result.setdefault('err', repr(e))
+            with lock:
+                req['ended'] = time.monotonic()
+
+        def send():
+            req = {'status': 'sent', 'since': time.monotonic(), 'ended': None}
+            reqs.append(req)
+            threading.Thread(target=one, args=(req,), daemon=True).start()
+
+        send()
+        while not done.wait(0.25) and left() > 0:
+            now = time.monotonic()
+            with lock:
+                if len(reqs) >= self.HEDGES or now - start > self.HEDGE_LAST or 'refused' in result:
+                    if all(r['ended'] for r in reqs):
+                        break                    # plus rien a attendre
+                    continue
+                last = reqs[-1]
+                again = (last['ended'] and now - last['ended'] >= self.RETRY_AFTER) or \
+                        (not last['ended'] and last['status'] == 'running' and now - last['since'] >= self.HEDGE_AFTER)
+            if again:
+                send()
         if 'v' not in result:
-            raise GarlicError('derive failed: ' + result.get('err', 'timeout'))
+            raise GarlicError('derive failed: ' + result.get('refused', result.get('err', 'timeout')))
         return result['v']
 
 

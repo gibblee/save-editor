@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,8 @@ def run(cmd, **kw):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--install', help='dossier ou remplacer GTA6 Editor.exe tout de suite')
+    ap.add_argument('--no-push', action='store_true', help='ne pas committer / pousser sur GitHub')
+    ap.add_argument('-m', '--message', help='message du commit GitHub')
     a = ap.parse_args()
     run([PY, ROOT / 'tools' / 'build_bundle.py'])
     if not (ROOT / 'native' / 'res' / 'app.ico').is_file():
@@ -53,6 +56,22 @@ def main():
             dst.rename(old)                 # Windows permet de renommer un exe en cours d'execution
         shutil.copyfile(exe, dst)
         print('installe :', dst)
+    if not a.no_push:
+        push(a.message or 'Release %s (%.1f Mo)' % (time.strftime('%Y-%m-%d %H:%M'), exe.stat().st_size / 1e6))
+
+
+def push(msg):
+    """06/12 : chaque mise a jour part aussi sur GitHub (gibblee/save-editor, prive). Le .gitignore garde hors du repo
+    les saves, sessions, cles et builds. Rien a committer : on pousse quand meme les commits deja faits."""
+    if not (ROOT / '.git').is_dir():
+        print('pas de repo git : rien pousse')
+        return
+    git = lambda *x: subprocess.run(['git', *x], cwd=ROOT, capture_output=True, text=True)
+    git('add', '-A')
+    if git('diff', '--cached', '--quiet').returncode:
+        git('commit', '-q', '-m', msg + '\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
+    r = git('push', '-q', 'origin', 'HEAD')
+    print('GitHub :', 'pousse' if r.returncode == 0 else 'ECHEC ' + (r.stderr or r.stdout).strip()[-300:])
 
 
 if __name__ == '__main__':

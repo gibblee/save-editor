@@ -223,7 +223,17 @@ def probe_host(host):
 
 
 def job_pair():
-    c = STATE['console']; prefix_path().parent.mkdir(parents=True, exist_ok=True)
+    c = STATE['console']
+    # 06/12 (Save Garage 1.44.3 / GarlicTransfer 0.4.11) : relit la version systeme de la PS5 juste avant d'appairer,
+    # au cas ou elle a ete mise a jour depuis la recherche. Le nouvel appairage est range a part (pairing-<firmware>.bin),
+    # l'ancien reste. Pas de reponse a cette adresse : on garde ce qu'on avait.
+    try:
+        fresh = probe_host(c['host'])
+        if fresh and fresh.get('hostId') == c['hostId'] and fresh.get('firmware') and fresh['firmware'] != c['firmware']:
+            c = STATE['console'] = dict(c, firmware=fresh['firmware'])
+    except Exception:                           # Fail (outil), reseau, reponse illisible : non bloquant
+        pass
+    prefix_path().parent.mkdir(parents=True, exist_ok=True)
     opts = {'ps5Ip': c['host'], 'hostId': c['hostId'], 'systemVersion': c['firmware'], 'oracleHost': '127.0.0.1', 'oraclePort': relay().port,
             'prefixPath': str(prefix_path()), 'duration': 300}
     p = spawn(['poc.dt_pair', '-'], stdin_text=json.dumps(opts) + '\n')
