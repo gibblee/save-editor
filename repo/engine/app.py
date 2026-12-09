@@ -512,7 +512,8 @@ def check_patched_file(src_bytes, new_bytes, allow_money=False):
             raise Fail('bad_json', '%08x' % h[0])
         kx, ky = keys(jx), keys(jy)
         # defis (3000010d) : un defi termine perd ses parametres de suivi, comme le jeu l'ecrit (Save Garage, 100 %)
-        if kx != ky and not (h[0] == 0x3000010d and ky <= kx):
+        # fiches vehicules (7e56d644) : retirer tous les vehicules (garage.apply remove de Save Garage) vide la liste
+        if kx != ky and not (h[0] in (0x3000010d, 0x7e56d644) and ky <= kx):
             raise Fail('structure_changed', '%08x' % h[0])
     # soldes et historique seulement : les compteurs de stats (argent gagne...) bougent avec le 100 % de Save Garage
     bal = lambda b: json.dumps({k: v for k, v in money.scan(b).items() if k in ('items', 'ledger')}, sort_keys=True, default=str)

@@ -157,6 +157,11 @@ def command(op, a):
     if op == 'vehpart':
         return ['jsav_edit.py', 'vehpart', '{src}', '{dst}', '--model', _name(a['model']), '--from', _name(a['from']), '--to', _name(a['to'])], \
             'Vehicle %s: %s -> %s' % (a['model'], a['from'], a['to'])
+    if op == 'worst_save':                  # 09/12 : tout au minimum (tools/worst_save.py), argent negatif permis
+        cash, bank = int(a.get('cash', -20000)), int(a.get('bank', -1000000))
+        if not (-8000000 <= cash <= 20000 and -8000000 <= bank <= 8000000):
+            raise ValueError('amounts out of range')
+        return ['worst_save.py', '{src}', '{dst}', '--cash', str(cash), '--bank', str(bank)] + (['--keep-cars'] if a.get('keepCars') else []),             'Worst save: everything at the minimum (cash %d, bank %d%s)' % (cash, bank, ', cars kept' if a.get('keepCars') else ', cars removed')
     if op == 'sg_max':
         parts = [p for p in a.get('parts', []) if p in ('ammo', 'guns', 'completion', 'cheats', 'world', 'clothing', 'consumables', 'awards', 'garages')]
         if not parts:
@@ -412,5 +417,5 @@ class Editor:
         if len(vs) <= 1:
             raise self.app.Fail('no_change')
         path = str(vs[-1])
-        allow_money = any(e.get('op') == 'money' for e in self.log(name))
+        allow_money = any(e.get('op') in ('money', 'worst_save') for e in self.log(name))
         return self.app.start_job('patch', lambda: self.app.job_patch_file(name, path, allow_money))

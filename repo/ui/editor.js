@@ -466,8 +466,15 @@
         <div class="toolbar"><input class="input mono" id="vp-${g.id}" maxlength="8" placeholder="Plate" aria-label="Plate" style="width:120px">${btn('Park it here','vehadd','small primary',`data-g="${g.id}"`)}</div></div>`).join('');
     const gar = `<div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Garage</h2><span class="tag warn">Xeno recipe · one vehicle per empty garage</span></div>
       <div class="bays">${owned}${free}</div>${m.garages.some(g => g.state === 'free') ? '' : '<p class="note" style="margin-top:12px">No empty garage with a known profile left in this save</p>'}</div>`;
+    // 09/12 : l'inverse de la mega save : tout au minimum (tools/worst_save.py)
+    const worst = `<div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Worst save</h2><span class="tag warn">Not tested in game · try it on a save you don’t care about</span></div>
+      <p class="sub" style="margin-bottom:12px">Lucia and Jason at the bottom: criminal profile −100, skills 1, special meter empty, strength, cardio and focus levels 0, capacity bars 0, health 1, ammo 1, money in the red, every car removed. Weapons, consumables and clothes stay: the engine can’t take them out</p>
+      <div class="row"><span class="row-title">Pocket cash<div class="row-sub">Each character, negative allowed</div></span><input class="input num" id="ws-cash" value="-20000" inputmode="numeric" aria-label="Pocket cash" style="width:140px"><span></span></div>
+      <div class="row"><span class="row-title">BuckMe and savings<div class="row-sub">Negative allowed</div></span><input class="input num" id="ws-bank" value="-1000000" inputmode="numeric" aria-label="Bank" style="width:140px"><span></span></div>
+      <label class="optrow"><input type="checkbox" id="ws-keep"><span><b>Keep the cars</b><div class="row-sub">Otherwise every vehicle with a record is removed</div></span></label>
+      <div class="toolbar" style="margin-top:12px">${btn('Make it the worst save', 'worst', 'primary')}</div></div>`;
     return hero('Mega save · ' + (curSlot()?.subtitle || ''), 'The best save in Leonida', 'Completion, cheats, guns, clothes, cars and modded outfits, applied to a copy, then checked before sending') +
-      `<div class="mega-grid"><div>${sg}</div><div class="stack">${wall}${out}</div></div>` + gar;
+      `<div class="mega-grid"><div>${sg}</div><div class="stack">${wall}${out}</div></div>` + gar + worst;
   }
   function viewHex() {
     const h = S.hex;
@@ -1052,6 +1059,13 @@
       const g = t.dataset.g, p = String(val('vp-' + g) || '').toUpperCase().trim();
       if (p && !/^[A-Z0-9 ]{1,8}$/.test(p)) { toast('Plate: 1 to 8 characters, letters, digits or spaces'); return; }
       void apply('veh_add', {preset:val('va-' + g), garage:g, plate:p}, 'Adding the vehicle'); return;
+    }
+    if (a === 'worst') {
+      const num = id => String(val(id) || '').replace(/[\s ,]/g, '');
+      const cash = num('ws-cash'), bank = num('ws-bank');
+      if (!/^-?\d+$/.test(cash) || Number(cash) < -8000000 || Number(cash) > 20000) { toast('Pocket cash: whole number from -8,000,000 to 20,000'); return; }
+      if (!/^-?\d+$/.test(bank) || Math.abs(Number(bank)) > 8000000) { toast('Bank: whole number from -8,000,000 to 8,000,000'); return; }
+      void apply('worst_save', {cash:Number(cash), bank:Number(bank), keepCars:!!document.getElementById('ws-keep')?.checked}, 'Making the worst save'); return;
     }
     if (a === 'xeno') {
       const who = S.char === 0 ? 'lucia' : 'jason', o = (S.data.mega.pack[who] || []).find(x => x.slot === val('xo-pack'));
