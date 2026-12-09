@@ -338,8 +338,8 @@ class Editor:
         src = vs[-1]
         changes = [dict({'inv': int(c['inv']), 'idx': int(c['idx']), 'value': int(c['value']), 'newValue': int(c['newValue'])}, **({'src': c['src']} if c.get('src') else {}))
                    for c in args.get('changes', []) if int(c['newValue']) != int(c['value'])]
-        if not changes or any(not 0 <= c['newValue'] <= 8000000 for c in changes):
-            raise self.app.Fail('no_change', 'amount must be 0 to 8,000,000')
+        if not changes or any(not -8000000 <= c['newValue'] <= 8000000 for c in changes):     # 09/12 : negatif permis (demande du joueur)
+            raise self.app.Fail('no_change', 'amount must be -8,000,000 to 8,000,000')
         try:
             data, plog = money.patch(src.read_bytes(), changes)
         except money.SaveError as e:

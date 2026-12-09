@@ -263,6 +263,15 @@ def _set_account(txt, nth, kind, target):
     """把账户合计改成 target：先装满已有的钱箱，不够再按容量从小到大加钱箱。"""
     root_item, table = ACCOUNTS[kind]
     boxes = _account(_inventory(txt, nth), kind)
+    if target < 0:          # 09/12 : solde negatif : tout dans le premier coffre qui a deja une ligne d'argent, les autres a 0
+        rows = [x for x in boxes if x['money_row'] is not None]
+        if not rows:
+            raise SaveError('out_of_range')
+        for k, x in enumerate(rows):
+            amount = target if k == 0 else 0
+            if x['qty'] != amount:
+                txt = _set(txt, _qty_span(txt, nth), x['money_row'], x['qty'], amount)
+        return txt
     left = target - sum(x['qty'] for x in boxes if x['cap'] is None)
     if left < 0:
         raise SaveError('out_of_range')
@@ -302,7 +311,7 @@ def patch(b, changes):
         if not it or it['value'] != ch['value']:
             raise SaveError('stale_item')
         nv = int(round(ch['newValue']))
-        if not 0 <= nv <= 2147483647:
+        if not -2147483648 <= nv <= 2147483647:      # 09/12 : negatif permis (int32 signe), a tester en jeu
             raise SaveError('out_of_range')
         nv = min(nv, it.get('max', nv)); old = it['value']
         if nv == old:

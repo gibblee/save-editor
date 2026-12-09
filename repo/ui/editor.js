@@ -1036,7 +1036,7 @@
       for (let n = 0; n < items.length; n++) {
         if (!document.getElementById('mo-' + n)) continue;
         const raw = String(val('mo-' + n) || '').replace(/[\s ,]/g, '');
-        if (!/^\d+$/.test(raw) || Number(raw) > 8000000) { toast('Invalid amount: whole number from 0 to 8,000,000'); return; }
+        if (!/^-?\d+$/.test(raw) || Math.abs(Number(raw)) > 8000000) { toast('Invalid amount: whole number from -8,000,000 to 8,000,000'); return; }   // 09/12 : negatif permis
         if (Number(raw) !== items[n].value) changes.push({src:items[n].src, inv:items[n].inv, idx:items[n].idx, value:items[n].value, newValue:Number(raw), label:items[n].owner + ' ' + items[n].label});
       }
       if (!changes.length) { toast('No amount changed'); return; }
