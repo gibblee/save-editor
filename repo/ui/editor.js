@@ -307,6 +307,9 @@
     return `<div class="lk">${look3d(who, o.items.map(i => i.hex))}<div class="lk-pieces" aria-label="Pieces of ${esc(o.title)}">${o.items.map(i => `<div class="lk-p">${thumb(who, i.hex)}<div><b>${esc(i.title)}</b><small>${esc(i.name || i.hex)}</small></div></div>`).join('')}</div></div>`;
   }
   const packOptions = (who, pk) => pk.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('');
+  // 12/12 : possedes + jamais possedes du catalogue du jeu = total de vetements qui existent pour ce perso
+  const clothesTotal = c => c.wardrobe.length + (c.gameCatalog || []).filter(i => i.state === 'new').length;
+  const clothesOf = c => `${fmt(c.wardrobe.length)} of ${fmt(clothesTotal(c))} clothes`;
   function viewWardrobe() {
     const c = ch(); if (!c) return loadingView();
     const slotsList = [...new Map(c.wardrobe.map(i => [i.slotName, i.slotTitle]))].filter(([k]) => k).sort((a, b) => a[1].localeCompare(b[1]));
@@ -325,7 +328,7 @@
         `<div class="panel">${list.length ? `<div class="rows">${list.slice(0, S.limit).map(i => `<div class="row has-th">${thumb(whoOf(c), i.hex)}<span class="row-title">${esc(i.title)}<div class="row-sub mono">${esc(i.name || 'unknown name')}</div></span>${hang(i.hex)}${btn('Restore','add','small',`data-item="${i.id}" data-title="${esc(i.title)}"`)}</div>`).join('')}</div>${more(list)}` : '<p class="empty">Nothing to restore: everything ' + esc(c.name) + ' had is still there</p>'}</div>`;
     }
     const list = filteredWardrobe(c.wardrobe);
-    return head(c.name + '’s wardrobe', fmt(c.wardrobe.length) + ' clothes, ' + c.wardrobe.filter(i => i.worn).length + ' worn right now', tools) + filters +
+    return head(c.name + '’s wardrobe', clothesOf(c) + ' owned in this save, ' + c.wardrobe.filter(i => i.worn).length + ' worn right now', tools) + filters +
       `<div class="cards">${list.slice(0, S.limit).map(i => `<div class="item">${thumb(whoOf(c), i.hex, 'lg')}<span class="item-title" title="${esc(i.name)}">${esc(i.title)}</span><span class="row-sub">${esc(i.slotTitle)}</span><div class="item-foot">${hang(i.hex)}${i.worn ? '<span class="worn">worn</span>' : ''}</div></div>`).join('')}</div>${more(list)}`;
   }
   const more = list => list.length > S.limit ? `<div class="more">${btn('Show ' + Math.min(120, list.length - S.limit) + ' more', 'more', 'ghost')}</div>` : '';
@@ -548,7 +551,7 @@
       return `<button type="button" class="tile" data-tab="${id}">${img ? `<span class="img" style="background-image:url('${img}')"></span>` : `<span class="img" style="background:linear-gradient(160deg,#3a2433,#1d1b22)"></span><span class="glyph">${ico(icon, 72)}</span>`}<span class="cap">${ico(icon)}${esc(t)}</span></button>`; }).join('');
     const edits = d.edits?.length || 0;
     return head('Overview', 'Your save at a glance') +
-      `<div class="prof">${chars().map((c, i) => `<button type="button" class="pcard ${i === S.char ? 'on' : ''}" data-char="${i}">${ava(c)}<b>${esc(c.name)}</b><span>${fmt(c.wardrobe.length)} clothes</span></button>`).join('')}
+      `<div class="prof">${chars().map((c, i) => `<button type="button" class="pcard ${i === S.char ? 'on' : ''}" data-char="${i}">${ava(c)}<b>${esc(c.name)}</b><span>${clothesOf(c)}</span></button>`).join('')}
         <div class="txt"><h2>${esc(preview() ? 'Preview save' : (s?.subtitle || 'Your save'))}</h2><p>Lucia and Jason, ${fmt(veh.length)} vehicles, ${m ? fmt(m.done.length) + ' missions done' : 'missions not read'}${r.map ? ', ' + r.map[0] + ' / ' + r.map[1] + ' map areas revealed' : ''}. ${edits ? edits + ' change' + (edits > 1 ? 's' : '') + ' waiting on the copy.' : 'No change yet.'}</p>
         <div style="display:flex;gap:8px"><button type="button" class="vbtn primary" data-tab="changes">Review changes</button><button type="button" class="vbtn" data-tab="garage">${ico('car')}Open garage</button></div></div></div>
       <div class="kpis">${kpis}</div><h2 class="sec">Jump to</h2><p class="sec">Every section of the save</p><div class="jump">${tiles}</div>`;
@@ -567,11 +570,11 @@
     const c = ch(); if (!c) return loadingView();
     const worn = c.wardrobe.filter(i => i.worn), saved = c.outfits.filter(o => o.saved).length;
     return head('Lucia and Jason', 'Who they are in this save: look, levels, hair and body') +
-      `<div class="prof">${chars().map((x, i) => `<button type="button" class="pcard ${i === S.char ? 'on' : ''}" data-char="${i}">${ava(x)}<b>${esc(x.name)}</b><span>${fmt(x.wardrobe.length)} clothes</span></button>`).join('')}
+      `<div class="prof">${chars().map((x, i) => `<button type="button" class="pcard ${i === S.char ? 'on' : ''}" data-char="${i}">${ava(x)}<b>${esc(x.name)}</b><span>${clothesOf(x)}</span></button>`).join('')}
         <div class="txt"><h2>${esc(c.name)}</h2><p>Wearing ${worn.length ? esc(worn.slice(0, 6).map(i => i.title).join(', ')) + (worn.length > 6 ? '…' : '') : 'nothing recorded'}.</p>
         <div style="display:flex;gap:8px"><button type="button" class="vbtn" data-a="goto" data-page="outfits" data-oview="saved">${ico('shirt')}${saved} saved outfits</button><button type="button" class="vbtn" data-tab="stats">${ico('activity')}Levels</button><button type="button" class="vbtn" data-tab="world">${ico('pin')}Position</button></div></div></div>
       <div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">${LEVELS.map(([w, t, icon, tint]) => { const v = levelOf(c.id, w); return `<div class="kpi"><div class="k">${ibox(icon, tint)}${t}</div><div class="n">${v ?? '—'}</div>${v != null ? pips(v) : '<div class="s">Not in the save</div>'}</div>`; }).join('')}
-        <div class="kpi"><div class="k">${ibox('shirt', 't-rose')}Wardrobe</div><div class="n">${fmt(c.wardrobe.length)}</div><div class="s">items</div></div>
+        <div class="kpi"><div class="k">${ibox('shirt', 't-rose')}Wardrobe</div><div class="n">${fmt(c.wardrobe.length)}</div><div class="s">of ${fmt(clothesTotal(c))} clothes</div></div>
         <div class="kpi"><div class="k">${ibox('crosshair', 't-red')}Weapons</div><div class="n">${guns(c).filter(w => w.owned).length}</div><div class="s">of ${guns(c).length}</div></div></div>
       <h2 class="sec">Hair and body</h2><p class="sec">Only items seen in your own saves are offered. Jason’s haircut validated in game on 28/11</p>` + viewBody(true);
   }
