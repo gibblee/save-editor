@@ -1,9 +1,9 @@
 """Masques speciaux sur la roue d'equipement (section e20d2759, 3 places « visage » par perso), sur COPIE.
 Le jeu enleve le masque d'une tenue sauvegardee mise depuis la garde-robe ; celui de la roue se remet par-dessus
 n'importe quelle tenue. Vu sur PS5 par Save Garage pour le masque chirurgical noir de Jason (reste apres sauvegarde et
-rechargement) ; les autres ne sont pas testes. Le jeu cree les 3 places d'un perso d'un bloc, a la fin de la liste (vu
+rechargement) ; la cagoule 3 trous noire s'affiche aussi (13/12), le loup-garou b93f835c cache seulement les cheveux. Le jeu cree les 3 places d'un perso d'un bloc, a la fin de la liste (vu
 entre le 02/12 et le 03/12 dans une save) : si elles manquent, l'outil ecrit le meme bloc (pas teste en jeu). Les places vides d'abord, puis les masques ordinaires (ils restent dans la garde-robe).
-Usage : python tools/mask_wheel.py <src> <dst> [--jason 6fa0a94b,c0de3d00,b93f835c] [--lucia 796bab68,7f442986]
+Usage : python tools/mask_wheel.py <src> <dst> [--jason 6fa0a94b,c0de3d00,b6f2da7a] [--lucia 796bab68,7f442986]
 """
 import argparse, json, sys
 from pathlib import Path
@@ -17,8 +17,8 @@ SEC, FACE = 0xe20d2759, 0x04d4c7f4
 INV = {'lucia': 3221225474, 'jason': 3221225475}
 ROOT = ['$0x24d043f2', '$0xe20d2759', '$0x45a134ec', '$0x49c1a68a']
 WHO, CAT, ITEM = '$0x3e226822', '$0x91e5dfe8', '$0x063fa3f2'
-# chirurgical noir, cagoule 3 trous noire, loup-garou (le « furry noir » de la tenue 10) ; tete de mort, lapin rouge
-DEFAULT = {'jason': '6fa0a94b,c0de3d00,b93f835c', 'lucia': '796bab68,7f442986'}
+# chirurgical noir, cagoule 3 trous noire, tete du furry (Mascot) ; tete de mort, lapin rouge
+DEFAULT = {'jason': '6fa0a94b,c0de3d00,b6f2da7a', 'lucia': '796bab68,7f442986'}
 
 
 def main():

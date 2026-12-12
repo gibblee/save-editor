@@ -268,6 +268,11 @@
  ],
  "jason": [
   {
+   "hex": "b6f2da7a",
+   "title": "Furry head (Mascot)",
+   "model": "masksnovelty_mr1_060"
+  },
+  {
    "hex": "6fa0a94b",
    "title": "Surgical mask (black)",
    "model": "maskssurgical_mr1_000"
@@ -461,11 +466,6 @@
    "hex": "f253ef95",
    "title": "Cat mascot head (costume) (brown)",
    "model": "masksnovelty_mr1_059"
-  },
-  {
-   "hex": "b6f2da7a",
-   "title": "Novelty mask (Mascot costume) (white)",
-   "model": "masksnovelty_mr1_060"
   },
   {
    "hex": "c69879c5",

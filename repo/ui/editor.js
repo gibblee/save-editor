@@ -760,14 +760,14 @@
       : '<p class="note">No free slot: every outfit is one of yours. Delete one in game to make room</p>'}</div>`;
   }
   // 13/12 : masques qui ne sont pas des objets, 3 au plus sur la roue d'equipement de chaque perso (mask_wheel.py)
-  const MASKS0 = {jason:['6fa0a94b','c0de3d00','b93f835c'], lucia:['796bab68','7f442986']};
+  const MASKS0 = {jason:['6fa0a94b','c0de3d00','b6f2da7a'], lucia:['796bab68','7f442986']};
   const masksOf = who => S.masks[who] || (S.masks[who] = [...MASKS0[who]]);
   function viewMasks(c) {
     const who = whoOf(c), all = S.data?.mega?.masks?.[who] || [], on = masksOf(who), q = S.q.trim().toLowerCase();
     const list = all.filter(m => !q || (m.title + ' ' + m.model + ' ' + m.hex).toLowerCase().includes(q));
     return head(c.name + '’s special masks', 'Masks the wardrobe can’t list. Put up to 3 on the equipment wheel, then wear them over any outfit. They take the place of the masks on the wheel now: your own stay in the wardrobe', charSeg()) +
       `<div class="toolbar" style="margin-bottom:12px"><label class="sr" for="q">Search</label><input class="input" id="q" placeholder="Search" value="${esc(S.q)}" style="width:240px"><span class="muted">${on.length} of 3 picked</span>${btn('Put on the wheel', 'wheel', 'small primary', `data-who="${who}"`, !on.length)}</div>
-      <p class="note" style="margin-bottom:12px">Only the black surgical mask was seen working this way on a PS5</p>
+      <p class="note" style="margin-bottom:12px">Seen working this way on a PS5: the black surgical mask and the black 3-hole ski mask. The werewolf only hides the hair</p>
       <div class="swg" style="max-height:none" role="group" aria-label="Masks">${list.map(m => `<button type="button" data-a="mpick" data-who="${who}" data-k="${m.hex}" aria-pressed="${on.includes(m.hex)}">${thumb(who, m.hex)}<span>${esc(m.title)}</span></button>`).join('') || '<p class="empty">No mask found</p>'}</div>`;
   }
   function viewOutfitsPage() {

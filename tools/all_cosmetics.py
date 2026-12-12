@@ -133,7 +133,7 @@ def dump():
     print('%d looks' % len(out))
     # masques qui ne sont pas des objets (mask_wheel.py les met sur la roue d'equipement)
     import garmentnames
-    fam, names = items.FAMILIES_PAGE, {'c0de3d00': 'Ski mask, 3 holes (black)', '6fa0a94b': 'Surgical mask (black)',
+    fam, names = items.FAMILIES_PAGE, {'c0de3d00': 'Ski mask, 3 holes (black)', '6fa0a94b': 'Surgical mask (black)', 'b6f2da7a': 'Furry head (Mascot)',
                                        'cbab7572': 'Skull mask (Sinfrontera heist)', '796bab68': 'Skull mask (Sinfrontera heist)'}
     masks = {'lucia': [], 'jason': []}
     for h, v in fam['vars'].items():
