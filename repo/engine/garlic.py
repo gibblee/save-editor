@@ -52,11 +52,13 @@ class Garlic:
 
     def reachable(self):
         try:
-            cmd = [self.curl, '-sS', '-m', '10', '-o', os.devnull, '-w', '%{http_code}']
+            # 12/12 : on teste l'API elle-meme (reponse JSON, meme « cle absente » ou « tache inconnue ») : la page d'accueil
+            # du site demande maintenant une verification de navigateur et repondait 403 alors que le service marche
+            cmd = [self.curl, '-sS', '-m', '10']
             if self.proxy:
                 cmd += ['-x', self.proxy]
-            r = subprocess.run(cmd + [self.server + '/'], capture_output=True, timeout=15, creationflags=NOWIN)
-            return r.stdout.strip() == b'200'
+            r = subprocess.run(cmd + [self.server + '/api/v1/jobs/ping'], capture_output=True, timeout=15, creationflags=NOWIN)
+            return r.returncode == 0 and isinstance(json.loads(r.stdout), dict)
         except Exception:
             return False
 
