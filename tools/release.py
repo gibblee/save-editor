@@ -67,9 +67,14 @@ def push(msg):
         print('pas de repo git : rien pousse')
         return
     git = lambda *x: subprocess.run(['git', *x], cwd=ROOT, capture_output=True, text=True)
-    git('add', '-A')
+    git('config', 'core.longpaths', 'true')     # 12/12 : chemins de plus de 260 caracteres (dossier de travail profond)
+    r = git('add', '-A')
+    if r.returncode:
+        raise SystemExit('GitHub : ECHEC de git add, rien pousse : ' + r.stderr.strip()[-300:])
     if git('diff', '--cached', '--quiet').returncode:
-        git('commit', '-q', '-m', msg + '\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
+        r = git('commit', '-q', '-m', msg + '\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
+        if r.returncode:
+            raise SystemExit('GitHub : ECHEC du commit, rien pousse : ' + (r.stderr or r.stdout).strip()[-300:])
     r = git('push', '-q', 'origin', 'HEAD')
     print('GitHub :', 'pousse' if r.returncode == 0 else 'ECHEC ' + (r.stderr or r.stdout).strip()[-300:])
 

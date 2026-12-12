@@ -417,5 +417,7 @@ class Editor:
         if len(vs) <= 1:
             raise self.app.Fail('no_change')
         path = str(vs[-1])
-        allow_money = any(e.get('op') in ('money', 'worst_save') for e in self.log(name))
-        return self.app.start_job('patch', lambda: self.app.job_patch_file(name, path, allow_money))
+        ops = {e.get('op') for e in self.log(name)}
+        trusted = 'save_garage' in ops         # 12/12 : versions reprises de l'onglet Save Garage (sgbridge.py)
+        allow_money = trusted or bool(ops & {'money', 'worst_save'})
+        return self.app.start_job('patch', lambda: self.app.job_patch_file(name, path, allow_money, trusted))

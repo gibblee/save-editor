@@ -1,5 +1,5 @@
 """Stats d'un perso au max via le moteur Save Garage (onglet World), sur COPIE :
-niveaux force 4 / cardio 3 / focus 3 (comptes depuis 0, le jeu affiche 5/4/4), capacites sante / endurance /
+niveaux force 4 (Lucia) ou 3 (Jason) / cardio 3 / focus 3 (comptes depuis 0), capacites sante / endurance /
 endurance melee / focus a 100, competences a 99, jauge pleine. Usage : python tools/sg_stats.py <src> <dst> [--who jason]
 """
 import argparse, json, os, sys
@@ -23,7 +23,7 @@ def main():
     b = src.read_bytes()
     world = {
         a.who: {'meter': 'full', 'skills': 99},
-        'levels': {a.who: {'muscle': 4, 'cardio': 3, 'focus': 3}},
+        'levels': {a.who: {'muscle': 3 if a.who == 'jason' else 4, 'cardio': 3, 'focus': 3}},
         'growth': {a.who: {'healthmax': 100, 'staminamax': 100, 'meleestaminamax': 100, 'specialabilitymax': 100}},
     }
     nb, log = savedit.apply(b, {'world': world})

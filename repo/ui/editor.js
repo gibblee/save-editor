@@ -6,7 +6,7 @@
   const S = {ps: null, data: null, dataKey: '', loading: false, tab: 'overview', char: 1, q: '', slotFilter: '', view: 'owned',
              limit: 120, busy: '', toast: '', toastT: 0, deleted: false, consoles: [], searched: false, statQ: '', openSwap: '', offline: false,
              veh: null, gq: '', pend: {}, sg: new Set(), sgEarly: false, sgLm: 4, oview: 'saved', mf: 'all', assets: null,
-             wf: 'all', gf: 'all', pf: 'all', cf: 'all', cset: '', modal: ''};
+             wf: 'all', gf: 'all', pf: 'all', cf: 'all', cset: '', modal: '', thumbs: null, xoPack: {}, look: '', swapTo: ''};
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
   const PATH = {
@@ -102,6 +102,7 @@
         if (S.ps.hasSession && S.slot && !running()) void loadData();
       }
       if (S.ps.assets && S.assets === null) { S.assets = []; fetch('/api/assets', {cache:'no-store'}).then(r => r.json()).then(j => { S.assets = j.files || []; render(); }).catch(() => {}); }
+      if (S.thumbs === null && S.data) { S.thumbs = {}; fetch('/api/thumbs').then(r => r.ok ? r.json() : null).then(j => { if (j) { S.thumbs = {lucia:new Set(j.lucia), jason:new Set(j.jason)}; render(); } }).catch(() => {}); }   // 12/12 : vignettes des vetements
       if (changed) render();
     } catch { if (!S.offline) { S.offline = true; render(); } }
   }
@@ -151,6 +152,7 @@
     ['Inventory', [['money','Money','wallet','t-emerald'], ['weapons','Weapons','crosshair','t-red'], ['garage','Garage','car','t-blue'], ['properties','Properties','building','t-yellow'], ['outfits','Outfits','shirt','t-rose']]],
     ['Progress', [['missions','Missions','flag','t-indigo'], ['collectibles','Collectibles','gem','t-teal'], ['trophies','Trophies','trophy','t-yellow']]],
     ['World', [['world','World and time','globe','t-teal']]],
+    ['Everything', [['sg','Save Garage','wrench','t-pink']]],     // 12/12 : toute l'interface de Save Garage (sgframe.js)
     ['PS5', [['console','Import from PS5','console','t-gray'], ['mega','Mega save','star','t-pink'], ['send','Send to PS5','upload','t-green'], ['hex','Hex','hex','t-gray']]]];
   const ALIAS = {wardrobe:'outfits', body:'people', position:'world', ammo:'weapons', vehicles:'garage', reports:'missions'};
   const pageOf = id => { for (const [, items] of PAGES) { const p = items.find(x => x[0] === id); if (p) return p; } return null; };
@@ -295,6 +297,16 @@
     const q = S.q.trim().toLowerCase();
     return list.filter(i => (!S.slotFilter || S.view !== 'owned' || i.slotName === S.slotFilter) && (!q || (i.title + ' ' + i.name + ' ' + i.hex).toLowerCase().includes(q)));
   }
+  // 12/12 : vignette d'un vetement (hash), icone si Save Garage n'en a pas ; tenue en 3D + liste des pieces
+  const whoOf = c => c.id.replace('char', '');
+  const thumb = (who, hex, cls = '') => { const h = String(hex).replace('0x', '');
+    return `<span class="th-g ${cls}">${S.thumbs?.[who]?.has?.(h) ? `<img src="/sg3d/thumbs/${who}/${h}.webp" alt="" width="256" height="256" loading="lazy" decoding="async">` : ico('shirt')}</span>`; };
+  const look3d = (who, hexes) => `<div data-look3d data-who="${who}" data-ids="${esc(hexes.map(h => String(h).replace('0x', '')).join(','))}"></div>`;
+  function packPreview(who, pk) {
+    const o = pk.find(x => x.slot === S.xoPack[who]) || pk[0]; if (!o) return '';
+    return `<div class="lk">${look3d(who, o.items.map(i => i.hex))}<div class="lk-pieces" aria-label="Pieces of ${esc(o.title)}">${o.items.map(i => `<div class="lk-p">${thumb(who, i.hex)}<div><b>${esc(i.title)}</b><small>${esc(i.name || i.hex)}</small></div></div>`).join('')}</div></div>`;
+  }
+  const packOptions = (who, pk) => pk.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('');
   function viewWardrobe() {
     const c = ch(); if (!c) return loadingView();
     const slotsList = [...new Map(c.wardrobe.map(i => [i.slotName, i.slotTitle]))].filter(([k]) => k).sort((a, b) => a[1].localeCompare(b[1]));
@@ -305,16 +317,16 @@
       const all = c.gameCatalog || [], list = filteredWardrobe(all), hidden = all.filter(i => i.state === 'hidden').length;
       const who = c.id.replace('char', '');
       return head(c.name + '’s wardrobe', 'Every ' + c.name + ' item the game has that you can’t see yet. Hidden: in your wardrobe but locked. New: never owned', tools + btn('Unlock all hidden (' + hidden + ')','unlock_all','small primary',`data-who="${who}"`, !hidden)) + filters +
-        `<div class="panel">${list.length ? `<div class="rows">${list.slice(0, S.limit).map(i => `<div class="row"><span class="row-title">${esc(i.title)}<div class="row-sub mono">${esc(i.name)}</div></span><span class="${i.state === 'hidden' ? 'worn' : 'tag'}">${i.state}</span>${btn(i.state === 'hidden' ? 'Unlock' : 'Add','give','small',`data-who="${who}" data-item="${i.hex}" data-title="${esc(i.title)}"`)}</div>`).join('')}</div>${more(list)}` : '<p class="empty">Nothing missing: ' + esc(c.name) + ' has every item of the game</p>'}</div>`;
+        `<div class="panel">${list.length ? `<div class="rows">${list.slice(0, S.limit).map(i => `<div class="row has-th">${thumb(who, i.hex)}<span class="row-title">${esc(i.title)}<div class="row-sub mono">${esc(i.name)}</div></span><span class="${i.state === 'hidden' ? 'worn' : 'tag'}">${i.state}</span>${btn(i.state === 'hidden' ? 'Unlock' : 'Add','give','small',`data-who="${who}" data-item="${i.hex}" data-title="${esc(i.title)}"`)}</div>`).join('')}</div>${more(list)}` : '<p class="empty">Nothing missing: ' + esc(c.name) + ' has every item of the game</p>'}</div>`;
     }
     if (S.view === 'add') {
       const list = filteredWardrobe(c.addable);
       return head(c.name + '’s wardrobe', 'Clothes ' + c.name + ' had in one of your saves and no longer has in this one. Validated in game on 28/11', tools) + filters +
-        `<div class="panel">${list.length ? `<div class="rows">${list.slice(0, S.limit).map(i => `<div class="row"><span class="row-title">${esc(i.title)}<div class="row-sub mono">${esc(i.name || 'unknown name')}</div></span>${hang(i.hex)}${btn('Restore','add','small',`data-item="${i.id}" data-title="${esc(i.title)}"`)}</div>`).join('')}</div>${more(list)}` : '<p class="empty">Nothing to restore: everything ' + esc(c.name) + ' had is still there</p>'}</div>`;
+        `<div class="panel">${list.length ? `<div class="rows">${list.slice(0, S.limit).map(i => `<div class="row has-th">${thumb(whoOf(c), i.hex)}<span class="row-title">${esc(i.title)}<div class="row-sub mono">${esc(i.name || 'unknown name')}</div></span>${hang(i.hex)}${btn('Restore','add','small',`data-item="${i.id}" data-title="${esc(i.title)}"`)}</div>`).join('')}</div>${more(list)}` : '<p class="empty">Nothing to restore: everything ' + esc(c.name) + ' had is still there</p>'}</div>`;
     }
     const list = filteredWardrobe(c.wardrobe);
     return head(c.name + '’s wardrobe', fmt(c.wardrobe.length) + ' clothes, ' + c.wardrobe.filter(i => i.worn).length + ' worn right now', tools) + filters +
-      `<div class="cards">${list.slice(0, S.limit).map(i => `<div class="item"><span class="item-title" title="${esc(i.name)}">${esc(i.title)}</span><span class="row-sub">${esc(i.slotTitle)}</span><div class="item-foot">${hang(i.hex)}${i.worn ? '<span class="worn">worn</span>' : ''}</div></div>`).join('')}</div>${more(list)}`;
+      `<div class="cards">${list.slice(0, S.limit).map(i => `<div class="item">${thumb(whoOf(c), i.hex, 'lg')}<span class="item-title" title="${esc(i.name)}">${esc(i.title)}</span><span class="row-sub">${esc(i.slotTitle)}</span><div class="item-foot">${hang(i.hex)}${i.worn ? '<span class="worn">worn</span>' : ''}</div></div>`).join('')}</div>${more(list)}`;
   }
   const more = list => list.length > S.limit ? `<div class="more">${btn('Show ' + Math.min(120, list.length - S.limit) + ' more', 'more', 'ghost')}</div>` : '';
 
@@ -323,11 +335,12 @@
     const bySlot = {};
     for (const i of c.wardrobe) (bySlot[i.slotName] ||= []).push(i);
     const shown = S.outAll ? c.outfits : c.outfits.filter(o => o.saved);
-    const panels = shown.map(o => `<div class="panel"><div class="panel-head"><h2>${o.name ? esc(o.name) + ' ' : (o.saved ? 'Outfit ' + ((o.num ?? 0) + 1) + ' ' : 'Old version ')}${S.outAll ? hang(o.key.replace('0x','')) : ''}</h2><span class="muted num">${o.parts.length} pieces</span></div><div class="rows">${o.parts.map(p => {
+    const panels = shown.map(o => `<div class="panel"><div class="panel-head"><h2>${o.name ? esc(o.name) + ' ' : (o.saved ? 'Outfit ' + ((o.num ?? 0) + 1) + ' ' : 'Old version ')}${S.outAll ? hang(o.key.replace('0x','')) : ''}</h2><span class="toolbar"><span class="muted num">${o.parts.length} pieces</span><button type="button" class="vbtn sm" data-a="look" data-k="${o.key}" aria-pressed="${S.look === o.key}">${S.look === o.key ? 'Hide 3D' : 'View in 3D'}</button></span></div>${S.look === o.key ? `<div style="margin-bottom:12px">${look3d(whoOf(c), o.parts.map(p => S.openSwap === o.key + ':' + p.hex && S.swapTo ? S.swapTo : p.hex))}</div>` : ''}<div class="rows">${o.parts.map(p => {
       const id = o.key + ':' + p.hex, alts = p.owned && p.slotName ? (bySlot[p.slotName] || []).filter(x => x.hex !== p.hex) : [];
-      return `<div class="row"><span class="row-title">${esc(p.title)}<div class="row-sub">${esc(p.slotTitle)}</div></span>${S.outAll ? hang(p.hex) : "<span></span>"}<span class="toolbar">
-        ${S.openSwap === id ? `<select class="select" id="swap-${esc(id)}">${alts.map(a => `<option value="${a.hex}">${esc(a.title)} · ${a.hex}</option>`).join('')}</select>${btn('Apply','swap','small primary',`data-outfit="${o.key}" data-from="${p.hex}" data-sel="swap-${esc(id)}"`, !alts.length)}${btn('Close','close','small ghost')}`
-          : `${btn('Replace','open','small',`data-id="${esc(id)}"`, !alts.length)}${btn('Remove','strip','small ghost',`data-outfit="${o.key}" data-from="${p.hex}"`, o.parts.length < 2)}`}</span></div>`;
+      const open = S.openSwap === id;
+      return `<div class="row has-th">${thumb(whoOf(c), p.hex)}<span class="row-title">${esc(p.title)}<div class="row-sub">${esc(p.slotTitle)}</div></span>${S.outAll ? hang(p.hex) : "<span></span>"}<span class="toolbar">
+        ${open ? `${btn('Apply','swap','small primary',`data-outfit="${o.key}" data-from="${p.hex}"`, !S.swapTo)}${btn('Close','close','small ghost')}`
+          : `${btn('Replace','open','small',`data-id="${esc(id)}"`, !alts.length)}${btn('Remove','strip','small ghost',`data-outfit="${o.key}" data-from="${p.hex}"`, o.parts.length < 2)}`}</span></div>${open ? `<div class="swg" role="group" aria-label="Replace ${esc(p.title)}">${alts.map(a => `<button type="button" data-a="swpick" data-k="${a.hex}" aria-pressed="${S.swapTo === a.hex}" title="${esc(a.name || a.hex)}">${thumb(whoOf(c), a.hex)}${esc(a.title)}</button>`).join('')}</div>` : ''}`;
     }).join('')}
       ${S.outAll ? `<div class="row"><span class="row-title">Inject a code<div class="row-sub">Hex or internal name, comma separated. Item outside the wardrobe: experimental</div></span>
         <input class="input mono" id="inj-${o.key}" placeholder="696f8cd4, garment_s01_…" aria-label="Codes to inject" style="width:240px">
@@ -443,6 +456,8 @@
     try { S.hex = await post('editor/hex', Object.assign({slot:S.slot, length:512}, body)); S.hexQuery = body.find ?? S.hexQuery; render(); }
     catch (err) { toast(ERRORS[err.code] || 'Cannot read', err.detail); }
   }
+  // 12/12 : Save Garage complet, pose par-dessus cet emplacement par sgframe.js
+  function viewSg() { return `<div class="sg-host" data-sg><p class="sg-note" role="status">Starting Save Garage…</p></div>`; }
   function viewMega() {
     const m = S.data?.mega; if (!m) return loadingView();
     const sg = `<div class="panel"><div class="panel-head"><h2>Max out</h2><span class="tag ok">tested on PS5 by Save Garage</span></div>
@@ -456,7 +471,7 @@
     const who = S.char === 0 ? 'lucia' : 'jason', pk = m.pack[who] || [], tg = m.targets[who] || [];
     const out = `<div class="panel"><div class="panel-head"><h2>Modded outfits</h2>${charSeg()}</div>
       <p class="sub" style="margin-bottom:12px">Xeno pack, confirmed on PS5 by them. Written into a free saved-outfit slot or an “Outfit N” slot, never over your own outfits</p>
-      ${tg.length ? `<div class="row"><span class="row-title">Outfit</span><select class="input" id="xo-pack" aria-label="Pack outfit">${pk.map(o => `<option value="${esc(o.slot)}">${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('')}</select><span></span></div>
+      ${tg.length ? `<div class="row"><span class="row-title">Outfit</span><select class="input" id="xo-pack" aria-label="Pack outfit">${packOptions(who, pk)}</select><span></span></div>${packPreview(who, pk)}
       <div class="row"><span class="row-title">Into</span><select class="input" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write','xeno','small primary')}</div>`
       : '<p class="note">No free or “Outfit N” slot for this character</p>'}</div>`;
     const opts = m.presets.filter(p => !p.owned).map(p => `<option value="${esc(p.name)}">${esc(p.name)}${p.cat ? ' · ' + esc(p.cat) : ''}${p.tested ? ' · tested on PS5' : ''}</option>`).join('');
@@ -729,7 +744,7 @@
     const m = S.data?.mega; if (!m) return '';
     const who = S.char === 0 ? 'lucia' : 'jason', pk = m.pack[who] || [], tg = m.targets[who] || [];
     return `<div class="box pad"><p class="sub" style="margin-bottom:12px">Xeno pack, confirmed on PS5 by them. Written into a free saved-outfit slot or an “Outfit N” slot, never over your own outfits</p>
-      ${tg.length ? `<div class="mod" style="padding:8px 0"><span class="n">Outfit</span><select class="vinput" id="xo-pack" aria-label="Pack outfit">${pk.map(o => `<option value="${esc(o.slot)}">${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('')}</select><span></span></div>
+      ${tg.length ? `<div class="mod" style="padding:8px 0"><span class="n">Outfit</span><select class="vinput" id="xo-pack" aria-label="Pack outfit">${packOptions(who, pk)}</select><span></span></div>${packPreview(who, pk)}
       <div class="mod" style="padding:8px 0"><span class="n">Into</span><select class="vinput" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write', 'xeno', 'small primary')}</div>`
       : '<p class="note">No free or “Outfit N” slot for this character</p>'}</div>`;
   }
@@ -863,12 +878,14 @@
     if (!S.ps) { root.innerHTML = loadingView(); return; }
     const views = {overview:viewOverview, changes:viewChanges, people:viewPeople, stats:viewStats, abilities:viewAbilities, cheats:viewCheats, money:viewMoney, weapons:viewWeapons,
       garage:viewGarage, properties:viewProperties, outfits:viewOutfitsPage, missions:viewMissions, collectibles:viewCollectibles, trophies:viewTrophies, world:viewWorld,
-      console:viewConsole, mega:viewMega, send:viewSend, hex:viewHex, wardrobe:viewWardrobe, body:viewBody, position:viewPosition, ammo:viewAmmo, vehicles:viewVehicles, reports:viewReports};
+      console:viewConsole, sg:viewSg, mega:viewMega, send:viewSend, hex:viewHex, wardrobe:viewWardrobe, body:viewBody, position:viewPosition, ammo:viewAmmo, vehicles:viewVehicles, reports:viewReports};
     const needData = !['console', 'overview'].includes(S.tab) && !S.data;
     root.innerHTML = `<div class="vshell">${topbar()}${banner()}<div class="vbody">${side()}<main class="vmain" aria-busy="${!!S.busy || S.loading}">${S.busy ? `<div class="vbusy" role="status"><span class="spinner"></span>${esc(S.busy)}</div>` : ''}${needData ? loadingView() : (views[S.tab] || viewOverview)()}
       ${S.data?.errors?.length ? `<p class="untested" style="margin-top:24px">Unread parts: ${esc(S.data.errors.join(' · '))}</p>` : ''}</main></div>${bottombar()}</div>${power()}${modal()}${S.toast ? `<div class="vtoast" role="status">${esc(S.toast)}</div>` : ''}`;
     S.lastView = S.tab + '|' + S.veh;
     mountStage3d();
+    window.LookPreview?.place(root);
+    window.SGFrame?.place(root, preview() ? 'preview' : S.slot, {toast, pulled:label => { toast(label + ' · added to the copy'); void loadData(true); }});
     if (keep) root.querySelector('.vmain').scrollTop = keep;
     if (fid) { const el = document.getElementById(fid); if (el) { el.focus({preventScroll:true}); if (sel && el.setSelectionRange) try { el.setSelectionRange(...sel); } catch { /* type number */ } } }
   }
@@ -877,7 +894,7 @@
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-tab],[data-char],[data-view],[data-a]');
     if (!t || t.disabled) return;
-    if (t.dataset.tab) { S.tab = t.dataset.tab; S.veh = null; S.gq = ''; S.limit = 120; S.openSwap = ''; render(); return; }
+    if (t.dataset.tab) { if (t.dataset.tab === 'sg' && S.tab !== 'sg') window.SGFrame?.enter(preview() ? 'preview' : S.slot); S.tab = t.dataset.tab; S.veh = null; S.gq = ''; S.limit = 120; S.openSwap = ''; render(); return; }
     if (t.dataset.char) { S.char = Number(t.dataset.char); S.slotFilter = ''; S.limit = 120; render(); return; }
     if (t.dataset.view) { S.view = t.dataset.view; S.limit = 120; render(); return; }
     const a = t.dataset.a, c = ch(), val = id => document.getElementById(id)?.value;
@@ -986,8 +1003,10 @@
     if (a === 'sgsave') { store.set('preset', [...S.sg]); toast('Preset saved on this PC'); return; }
     if (a === 'sgload') { S.sg = new Set(store.get('preset', [])); render(); return; }
     if (a === 'more') { S.limit += 120; render(); return; }
-    if (a === 'open') { S.openSwap = t.dataset.id; render(); return; }
-    if (a === 'close') { S.openSwap = ''; render(); return; }
+    if (a === 'open') { S.openSwap = t.dataset.id; S.swapTo = ''; render(); return; }
+    if (a === 'close') { S.openSwap = S.swapTo = ''; render(); return; }
+    if (a === 'look') { S.look = S.look === t.dataset.k ? '' : t.dataset.k; render(); return; }
+    if (a === 'swpick') { const g = t.closest('.swg'), y = g?.scrollTop || 0; S.swapTo = S.swapTo === t.dataset.k ? '' : t.dataset.k; render(); const n = root.querySelector('.swg'); if (n) n.scrollTop = y; return; }
     if (a === 'quit') { if (confirm('Quit the editor?')) void post('quit').then(() => { S.offline = true; render(); }).catch(() => {}); return; }
     if (['discover','pair','download','network','restore','cancel'].includes(a)) { void act(a); return; }
     if (a === 'console') { void act('console', {host:S.consoles[Number(t.dataset.i)].host}); return; }
@@ -995,7 +1014,7 @@
     if (a === 'give') { void apply('give_item', {who:t.dataset.who, item:t.dataset.item, title:t.dataset.title}, 'Adding ' + t.dataset.title); return; }
     if (a === 'unlock_all') { void apply('unlock_all', {who:[t.dataset.who]}, 'Unlocking hidden clothing'); return; }
     if (a === 'add') { void apply('add_garment', {inv:c.inv, item:Number(t.dataset.item), title:t.dataset.title}, 'Adding to the wardrobe'); return; }
-    if (a === 'swap') { void apply('outfit_swap', {owner:c.id, outfit:t.dataset.outfit, from:t.dataset.from, to:val(t.dataset.sel)}, 'Replacing in the outfit'); S.openSwap = ''; return; }
+    if (a === 'swap') { void apply('outfit_swap', {owner:c.id, outfit:t.dataset.outfit, from:t.dataset.from, to:S.swapTo}, 'Replacing in the outfit'); S.openSwap = S.swapTo = ''; return; }
     if (a === 'strip') {
       const o = c.outfits.find(x => x.key === t.dataset.outfit);
       void apply('outfit_strip', {owner:c.id, outfit:o.key, keep:o.parts.filter(p => p.hex !== t.dataset.from).map(p => p.hex)}, 'Removing a piece'); return;
@@ -1088,6 +1107,7 @@
     if (e.target.id === 'slot') { S.slot = e.target.value; S.data = null; void loadData(true); }
     if (e.target.id === 'sf') { S.slotFilter = e.target.value; S.limit = 120; render(); }
     if (e.target.id === 'deleted') { S.deleted = e.target.checked; render(); }
+    if (e.target.id === 'xo-pack') { S.xoPack[S.char === 0 ? 'lucia' : 'jason'] = e.target.value; render(); }
     if (e.target.id === 'outall') { S.outAll = e.target.checked; render(); }
     if (e.target.id === 'sg-lm') { S.sgLm = Number(e.target.value); }
   });

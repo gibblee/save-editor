@@ -477,10 +477,12 @@ def _stage_modified(sess, slot, data):
     run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(STATE['entryId']), slot['file'], out])
 
 
-def check_patched_file(src_bytes, new_bytes, allow_money=False):
+def check_patched_file(src_bytes, new_bytes, allow_money=False, trusted=False):
     """Controles avant de rechiffrer un fichier modifie hors de l'app (ex. tools/wardrobe.py).
     Refuse si : JSAV illisible, liste de sections differente (mauvais slot), aucun changement,
-    une section n'est plus du JSON valide, ou l'argent (money.scan) a change."""
+    une section n'est plus du JSON valide, ou l'argent (money.scan) a change.
+    trusted : fichier enregistre par Save Garage, qui ajoute et retire des champs (coiffures, contacts, radio...) et a ses
+    propres controles : on garde les nôtres sauf le nombre de sections et la liste des champs."""
     try:
         ea, sa, *_ = money._load(src_bytes)
         eb, sb, *_ = money._load(new_bytes)
@@ -491,7 +493,7 @@ def check_patched_file(src_bytes, new_bytes, allow_money=False):
     changed = ['%08x' % a[0] for a, x, y in zip(ea, sa, sb) if x != y]
     if not changed:
         raise Fail('no_change')
-    if len(changed) > 25:     # un autre slot differe dans des dizaines de sections (61 constate) ; la mega save (Save Garage + garages + tenues) en touche 13
+    if len(changed) > 25 and not trusted:     # un autre slot differe dans des dizaines de sections (61 constate) ; la mega save (Save Garage + garages + tenues) en touche 13
         raise Fail('wrong_slot', '%d sections differ' % len(changed))
 
     def keys(o, path='', out=None):
@@ -510,6 +512,8 @@ def check_patched_file(src_bytes, new_bytes, allow_money=False):
             jx, jy = json.loads(x), json.loads(y)
         except ValueError:
             raise Fail('bad_json', '%08x' % h[0])
+        if trusted:
+            continue
         kx, ky = keys(jx), keys(jy)
         # defis (3000010d) : un defi termine perd ses parametres de suivi, comme le jeu l'ecrit (Save Garage, 100 %)
         # fiches vehicules (7e56d644) : retirer tous les vehicules (garage.apply remove de Save Garage) vide la liste
@@ -522,7 +526,7 @@ def check_patched_file(src_bytes, new_bytes, allow_money=False):
     return changed
 
 
-def job_patch_file(slot_file, path, allow_money=False):
+def job_patch_file(slot_file, path, allow_money=False, trusted=False):
     """Rechiffre et prepare l'envoi d'un fichier dechiffre deja modifie et verifie (garde-robe...). N'envoie rien a la PS5 :
     l'envoi reste /api/upload, lance par l'utilisateur."""
     sess = Path(STATE['session'])
@@ -535,7 +539,7 @@ def job_patch_file(slot_file, path, allow_money=False):
         raise Fail('bad_file', str(p))
     src = Path(slot['dir']) / slot['inner']
     data = p.read_bytes()
-    changed = check_patched_file(src.read_bytes(), data, allow_money)
+    changed = check_patched_file(src.read_bytes(), data, allow_money, trusted)
     log('patch_file: %s -> %s, sections changees %s' % (p.name, slot_file, ','.join(changed)))
     _stage_modified(sess, slot, data)
     with LOCK:
@@ -609,7 +613,12 @@ def job_upload():
 
 
 import editor_api
+import looks3d
+mimetypes.init(); mimetypes.add_type('text/javascript', '.js')     # sous Windows le registre peut dire text/plain : refuse pour un module
+LOOKS = looks3d.Looks(DATA / 'sg3d')
 EDITOR = editor_api.Editor(sys.modules[__name__])
+import sgbridge
+SGB = sgbridge.Bridge(sys.modules[__name__])          # 12/12 : onglet Save Garage
 
 
 # ---------------- HTTP ----------------
@@ -690,6 +699,32 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, car_editor.build(q.get('model', [''])[0], q.get('kind', [None])[0], inst))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)})
+        if path == '/api/sg/status':
+            try:
+                return self._send(200, SGB.status())
+            except Fail as e:
+                return self._send(502, {'error': e.code, 'detail': str(e.detail)})
+        if path == '/api/thumbs' or path == '/api/look3d' or path.startswith('/sg3d/'):     # 12/12 : vignettes et modeles 3D (looks3d.py)
+            from urllib.parse import parse_qs, unquote, urlparse
+            try:
+                if path == '/api/thumbs':
+                    return self._send(200, LOOKS.thumbs())
+                if path == '/api/look3d':
+                    q = parse_qs(urlparse(self.path).query)
+                    return self._send(200, LOOKS.look(q.get('who', [''])[0], q.get('ids', [''])[0].split(',')))
+                f = LOOKS.fetch(unquote(path[len('/sg3d/'):]))
+                body = f.read_bytes()
+                self.send_response(200)
+                self.send_header('Content-Type', {'.webp': 'image/webp', '.glb': 'model/gltf-binary', '.json': 'application/json'}[f.suffix])
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Cache-Control', 'max-age=604800')
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            except (looks3d.NotFound, ValueError, KeyError):
+                return self._send(404, {'error': 'not_found'})
+            except looks3d.Offline as e:
+                return self._send(502, {'error': 'offline', 'detail': str(e)[:200]})
         if path == '/api/assets':          # liste des fichiers d'images / modeles du dossier du joueur (chemins relatifs)
             files = [f.relative_to(ASSET_DIR).as_posix() for f in ASSET_DIR.rglob('*')
                      if f.is_file() and f.suffix.lower() in ASSET_TYPES
@@ -725,6 +760,10 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/preview':           # 03/12 : active / coupe l'apercu sans save (lecture seule)
                 PREVIEW_ON = bool(body.get('on')) and bool(PREVIEW_SAVE)
                 return self._send(200, public_state())
+            if path == '/api/sg/open':
+                return self._send(200, SGB.open(body['slot']))
+            if path == '/api/sg/pull':
+                return self._send(200, SGB.pull())
             if path == '/api/discover':
                 cons = discover()
                 return self._send(200, {'consoles': cons})

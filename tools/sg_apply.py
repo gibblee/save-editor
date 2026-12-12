@@ -60,7 +60,7 @@ def completion_edits(b):
 
 WORLD = {'health': 250, 'armour': 'full', 'fog': 'known',
          'lucia': {'meter': 'full', 'skills': 99, 'vest': True}, 'jason': {'meter': 'full', 'skills': 99, 'vest': True},
-         'levels': {c: {'muscle': 4, 'cardio': 3, 'focus': 3} for c in ('lucia', 'jason')},
+         'levels': {c: {'muscle': m, 'cardio': 3, 'focus': 3} for c, m in (('lucia', 4), ('jason', 3))},   # 12/12 : Jason n'a que 4 niveaux de force (0 a 3), Save Garage 1.55
          'growth': {c: {'healthmax': 100, 'staminamax': 100, 'meleestaminamax': 100, 'specialabilitymax': 100} for c in ('lucia', 'jason')}}
 
 

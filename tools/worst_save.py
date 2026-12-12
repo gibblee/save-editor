@@ -98,7 +98,14 @@ def main():
         def cars_step(x):
             v = garage.read(x).get('vehicles', [])
             keys = [c['key'] for c in v if c.get('key')] + [c['spot'] for c in v if not c.get('key') and ':' in str(c.get('spot') or '')]
-            return savedit.apply(x, {'garage': {'remove': keys}}) if keys else (x, [])
+            log = []
+            for k in keys:                     # un par un : le vehicule actif (suivi par le jeu) est refuse, les autres partent
+                try:
+                    x, l = savedit.apply(x, {'garage': {'remove': [k]}})
+                    log += l
+                except Exception as e:
+                    report.append({'step': 'keep vehicle ' + str(k), 'ok': False, 'why': repr(e)[:80]})
+            return x, log
         step('remove all vehicles', cars_step)
 
     if b == src.read_bytes():

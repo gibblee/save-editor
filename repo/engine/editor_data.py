@@ -108,6 +108,24 @@ OUTFIT_LABELS = {0x254153a8: 'Vintage', 0x3f0a8196: 'Combat ready', 0xdacdbec2: 
                  0xe4cdbfa1: 'Nudist', 0x3cb9fd4b: 'Mascot', 0x0ce5d246: 'Soldier'}
 
 
+def sg_label(u):
+    """Nom donne par Save Garage (garmentnames.py, affichage seulement) a une piece que le jeu ne nomme pas chez nous ; ''."""
+    if 'sgnames' not in _cache:
+        d = str(ROOT / 'repo' / 'vendor' / 'save-garage' / 'engine')
+        sys.path.append(d)                      # en dernier : nos modules du meme nom passent avant
+        try:
+            import garmentnames
+            _cache['sgnames'] = garmentnames.label
+        except Exception:
+            _cache['sgnames'] = lambda h: None
+        finally:
+            sys.path.remove(d)
+    try:
+        return _cache['sgnames'](u) or _cache['sgnames']('%08x' % u) or ''
+    except Exception:
+        return ''
+
+
 def describe(u, nm=None):
     """{hex, name, title} : titre lisible en francais (libelle donne par toi, sinon type de vetement, sinon code)."""
     nm = nm or names()
@@ -123,7 +141,7 @@ def describe(u, nm=None):
         g = game_names()['items'].get('%08x' % u)
         raw = g[2].lower() if g else ''
     # 02/12 : le nom du jeu (export OpenVI-CE) passe avant les libelles devines a la main
-    title = game_title(u) or MANUAL_EN.get(u) or e.get('label') or lab or (OT.en(raw, '') if raw.startswith('garment_') else raw) or UNKNOWN
+    title = game_title(u) or MANUAL_EN.get(u) or e.get('label') or lab or (OT.en(raw, '') if raw.startswith('garment_') else raw) or sg_label(u) or UNKNOWN
     return {'hex': '%08x' % u, 'id': u, 'name': raw, 'title': title}
 
 
@@ -714,7 +732,9 @@ def build(path, sfo=None):
         known = {int(x['name_label'], 16) for c in ('jason', 'lucia') for x in XO.pack_outfits(c)}
         for c in CHARS:
             who = 'jason' if c['key'] == JE.PERSO_KEY['charjason'] else 'lucia'
-            pack[who] = [{'slot': o['slot'], 'label': o['name_label'], 'title': XO.label(o, i), 'naked': o['naked'], 'n': len(o['items'])}
+            hid = lambda it: (lambda h: int(h, 16) if isinstance(h, str) else u32(h))((lambda v: v['$data'] if isinstance(v, dict) else v)(it['$0x65121749']))
+            pack[who] = [{'slot': o['slot'], 'label': o['name_label'], 'title': XO.label(o, i), 'naked': o['naked'], 'n': len(o['items']),
+                          'items': [{k: d[k] for k in ('hex', 'title', 'name')} for d in (describe(hid(it), nm) for it in o['items'])]}
                          for i, o in enumerate(XO.pack_outfits(who))]
             cobj = next((x for x in pso if x.get('$key') == c['key']), {})
             saved = next((v for v in cobj.values() if isinstance(v, list) and v and isinstance(v[0], dict) and JE.OUTFIT_PARTS in v[0]), [])

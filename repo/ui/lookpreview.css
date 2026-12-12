@@ -1,0 +1,30 @@
+/* 12/12 : vignettes des vetements et apercu 3D des tenues. Couleurs de vice.css. */
+.th-g{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:8px;background:#2b2832;color:var(--muted);overflow:hidden}
+.th-g img{width:100%;height:100%;object-fit:contain;display:block}
+.th-g.lg{width:100%;height:132px}
+.row.has-th{grid-template-columns:52px minmax(0,1fr) auto auto;padding:6px 0}
+.lk{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(240px,1fr);gap:16px;margin:12px 0}
+.lk-stage{position:relative;height:520px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse 45% 60% at 50% 45%,#4b4952 0%,#28262d 58%,#141318 100%)}
+.lk-canvas{position:absolute;inset:0;cursor:grab}
+.lk-canvas canvas{display:block;width:100%;height:100%}
+.lk-msg{position:absolute;left:12px;right:12px;top:10px;margin:0;font-size:12px;color:var(--text-2);text-shadow:0 1px 2px #000;pointer-events:none}
+.lk-msg.err{color:#ffb054}
+.lk-views{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:8px;background:rgba(24,23,28,.9);border:1px solid var(--line-2)}
+.lk-views button{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-2);font-size:12px;font-weight:500;cursor:pointer}
+.lk-views button:hover{background:var(--card);color:var(--text)}
+.lk-views button[aria-pressed="true"]{background:var(--nav-on);color:#fff}
+.lk-pieces{display:flex;flex-direction:column;gap:2px;max-height:520px;overflow:auto}
+.lk-p{display:flex;align-items:center;gap:12px;padding:5px 8px;border-radius:8px}
+.lk-p>div{min-width:0}
+.lk-p b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-p small{color:var(--muted);font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;max-height:420px;overflow:auto;padding:10px 0}
+.swg button{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line-2);border-radius:10px;background:var(--field);color:var(--text);font-size:12px;text-align:left;cursor:pointer}
+.swg button .th-g{width:100%;height:104px}
+.swg button:hover{border-color:#8a2c5d}
+.swg button[aria-pressed="true"]{border-color:#e8197d;background:#3a1729}
+@media (max-width:900px){.lk{grid-template-columns:1fr}}
+/* onglet Save Garage */
+.vmain:has(.sg-host){padding:0;overflow:hidden}
+.sg-host{height:100%;display:grid;place-items:center;color:var(--text-2)}
+.sg-frame{position:fixed;z-index:5;border:0;background:#0e0d12;display:none}

@@ -15,7 +15,7 @@ THE TABLES (section e4fcc5fa, CodeSaveBlock; unchanged from collectibles.py)
 WHICH KEY IS WHICH (names are joaat of lower-case strings; '#' = members of a numbered family whose prefix is not
 cracked, grouped by inverting joaat over the numeric suffix)
   Unique (722 keys: 430 named, bddb04f2 + 3 probable magazines, 146 in the scan family, 30 Kenton treasures,
-          112 unidentified)
+          15 Wyman shells, 97 unidentified)
     basketballhoop0..99 ..................... 100  hoops (hoops.py)
     pinkflamingoslocation001a..107a (+18) ... 125  COCAINE FLAMINGOS
     streetartaholtrashloc001..112 ........... 112  Ahol Street Art (no checklist line)
@@ -39,26 +39,39 @@ cracked, grouped by inverting joaat over the numeric suffix)
     KENTON_TREASURES (30 unnamed keys) ....... 30  the treasures of Kenton's five other wrecks: stateFlags 7 in the
                                                    owner's completed playthrough (all 30, nothing else in state 7),
                                                    found in one dive session in VIC (stateFlags 5 there)
-    112 others (in small one-digit families and un-numbered) .. not identified (the 5 playlist posters,
+    WYMAN_SHELLS_ALL (15 unnamed keys) ....... 15  the shells of Wyman's Classic Car Collection (1.55.0, WYMAN'S SHELLS)
+    97 others (in small one-digit families and un-numbered) ... not identified (the 5 playlist posters,
                                                    6 Jason styles and ~15 magazines, books and comics are among them
                                                    or in the scan family)
   Infinite (887 entries, 886 keys)
     480 keys without numeric suffix ......... 480  COLLECTIBLE CARDS
     golddoubloonlocation001..099 ............. 99  Gold Doubloons pickups (none found in these saves)
     # f69a5e42 + %d 0..3 ...................... 4  N.S. del Ocio doubloon pickups (3 found x foundCount 3 = 9 / 10)
-    # d693c97f + %03d 001..303 .............. 303  not identified (bb37d528 = #269 is listed twice)
+    # d693c97f + %03d 001..303 .............. 303  METEORITES (bb37d528 = #269 is listed twice; see PICKUPS)
 
 WHAT apply() WRITES
   magazines  (proven)  8 named + bddb04f2: (0, 0) -> (1, 5), the game's two examples (A0, A1).
   bookswaps  (EXPERIMENTAL, choice['experimental'] has 'bookswaps') collectiblelibrarybook001..007: (1, 5), the
              magazine shape; no book swap was ever read in these saves.
              Both raise totalprogressmade.booksandmagazines to pct32(line + newly found, 30). No counter exists.
-  cards      (proven, needs choice['card_items'] == 'skip')  as in collectibles.py: (save time, 5, 1);
+  cards      (proven, needs choice['card_items'] == 'skip' or 'give', see CARD ITEMS)  as in collectibles.py: (save time, 5, 1);
              numcollected.collectiblecards and .collectibles += n; soldsportscards = 100 when all 480 are found.
              turnedInCounts stays 0: the cards are found, not turned in. The line's row is named soldsportscards and
              VIC turned in 39 cards for $7,090, so the game may count card sets turned in rather than cards found;
              VIC's line is 100% after a bulk edit, so it cannot tell.
-  watches    (proven, needs choice['watch_items'] == 'skip')  (save time, 5), the shape of all four game examples;
+             PS5 (GitHub #121, BrokenGPU, 1.49.0): after this edit the cards showed in the Collections menu but still
+             lay on the map; picking one up (a duplicate) made the game call its set complete, yet Don't Touch My Deck
+             stayed at 0 of 3 after three sets, and no card or card set was in the inventory to pawn. So the edit
+             fills the checklist line only: no card items, no sets, no trophy progress, and the map pickups stay.
+             The trophy is not offered (trophydata 'cards'), and "three sets minus one card" can't be built: which
+             card key is which item is known for 3 cards (see collectibles.md), which card is in which of the 18 sets
+             for none (VIC's 39 turned-in cards are 3 sets, but which cards go together is not in the save).
+             1.52.0 (#121, sauronshotdogs, a pickup between two PS5 saves): picking up a card the edit had marked
+             wrote (pickup time, 5, 2, 0), both counters + 1 and one pocket row of the card item (dacfae14 ->
+             aed8c9f4) under the picker's character row; no set, trophy or map record. Item ids stay pinned for 4 of
+             480 cards, so no card items are given (dev_notes/cards_121.md). 1.55.0: all 480 are mapped (CARD ITEMS).
+  watches    (proven, needs choice['watch_items'] == 'skip')  (save time, 5), the shape of all four game examples; the 8
+             watches of the gang hideouts only once the hideout's watch slot is taken (HIDEOUT WATCHES);
              numcollected.collectibles += n (A4 -> A5 12 -> 13, A5 -> A5as 13 -> 16 with two cards);
              totalprogressmade.styles = pct32(line + n, 70) (A4 -> A5 2.857143 -> 4.285715, A5 -> A5as -> 5.714286).
              The game also puts a watch garment in the finder's wardrobe (A5as: Jason, garment_s01_watchblancgiroux_
@@ -70,8 +83,95 @@ WHAT apply() WRITES
              magazines with WAiNK to unlock new styles at selected stores') is either derived from the entry or
              stored somewhere not identified.
   flamingos  (EXPERIMENTAL) as in collectibles.py: (save time, 5), no stats row.
+  extras     (EXPERIMENTAL) Ahol street art (save time, 5); gold doubloons and meteorites as the game writes a pickup
+             (save time, 5, 1), with numcollected.collectibles and the Ahol map category of PICKUPS below.
   then checklist.refresh_overall(). Entries already found are kept; an entry in any other state is kept and logged.
-  Column lengths never change; no other section is touched.
+  Column lengths never change; apart from what extras names, no other section is touched.
+
+PICKUPS (gold doubloons, meteorites, Ahol; a player's saves, PS5, 3 Dec 2026)
+  * Proven, one gold doubloon (#16) and one meteorite (#293) picked up between two game-written saves: each entry
+    went from (0, 0, 0, 0) to (real time, 5, 1, 0); numcollected.collectibles went up by 1 for each (627 -> 629);
+    the stats row 0x09544ec5 (story000, no qualifier) went up by 1 for the doubloon (3 -> 4) and has no meteorite
+    counterpart. Each piece went into the character's pocket (main list, slot 0xdfb35a06) as doubloon 0xfceaca6e or
+    meteorite 0x11fc3a9d: the first piece made a new row (Guid, ParentGuidIndex, SlotId, EquippedFlags, an Items
+    entry and AwardIds), further pieces only raise its quantity (Lucia: 3 doubloons and 4 meteorites in one row
+    each). Both sell at Kenton and pawn shops (fenced.doubloons / fenced.meteorites count the sales).
+  * 0x09544ec5 may be DOUBLOONS_COLLECTED (the PR's reading; not written, see below): in that player's saves it
+    equals the gold doubloons found (3, then 4). A game-written save of another player with no gold doubloon and
+    three N.S. del Ocio pickups has 3, so it may count doubloon pickups of both kinds.
+  * The 303 family is the meteorites: the one meteorite picked up was #293 of it, and nothing else in the save
+    moved with it.
+  * What extras writes: every gold doubloon and meteorite entry still all zero -> (save time, 5, 1, 0) (the second
+    listing of bb37d528 stays empty, as in the 100% saves); numcollected.collectibles += pieces. fenced.* and
+    Kenton's payments are never written. Ahol pieces are (save time, 5) with no counter: no Ahol scan was seen
+    between two saves.
+  * Left out on merge of pull request #96: (1) 0x09544ec5 += gold doubloons. It doesn't follow the gold doubloons in
+    the owner's saves: 1 in game-written saves with no gold doubloon (and 3 N.S. del Ocio doubloons), 0 in another
+    with 4 N.S. del Ocio doubloons, and 7 in the VIC save with all 99; one pickup moving it 3 -> 4 doesn't say what
+    it counts. (2) Raising the pocket stacks (the PR's 'pickup_items'): the game was seen adding one piece to a
+    stack of 3 or 4, but no game-written stack near the 50 to 150 a full edit makes, and no limit for these items is
+    known. Both wait for a game-written save (the PR's PS5 test of 150 + 150 has none read back yet).
+    So the pieces this marks found are not in the pockets, as before.
+  * Map (discovery.py): with all 112 Ahol pieces found, the category streetartahol (0x570bff9c, 112 bits) is
+    completed the way the game ends a category, also when no piece is new. In the player's save with all 112 found
+    in this table the category still had only the bit of the one piece really scanned, so the map likely follows
+    the category, as for the hoops. The completed category stayed through two PS5 saves; whether the markers then
+    went was not checked yet.
+  * Not confirmed: a save with all 99 gold doubloons and 303 meteorites written this way (stacks 50 + 49 and
+    150 + 150) loaded on the PS5, but no game-written save after it has been read yet, so this stays experimental.
+
+CARD ITEMS (1.55.0, GitHub #121)
+  The key: joaat('collectiblecards' + team + player + colour), cracked from the 13 card layouts of the game's prop
+  container (container_excon_and_collectibles.zmt pairs a CollectibleId with a card prop), and joined to the item through
+  the item database (story000 catalog_sp.zmt: the 480 items with card front and back texts, whose prop model is the
+  prespawned prop of levdes_collectible_cards). All 480 CARDS map one to one; the four pairs game-written pickups show
+  (dacfae14 -> aed8c9f4 Duke King (Silver), e33a6d7a -> dc2dcd96, 351ae1d5 -> 6eab07b0, 31934269 -> 78830409) agree.
+  carddata.py (tools/gen_carddata.py) holds key, item, team, player and label; nothing of the private research table
+  beyond that is shipped.
+  Holding a card means having its item: in the game-written saves here every card at stateFlags 5 has its item in a
+  pocket (SARC0001: 40 of 41, the one without it Ichiro Yamada (Silver); SARC0002 5 of 5; SARC0005 3 of 3; a player's
+  12 of 12), a card at 7 with foundCounts 2 and turnedInCounts 1 holds one, and sold cards (7, 1, 1) none. The
+  bulk-edited saves have 479 or 480 found and 3 to 5 items: the #121 state (cards still on the map, no trophy progress).
+  'give' (choice['card_items'], with choice['card_character'] 'lucia' or 'jason'): after the table and stats are
+  written, every card at stateFlags 5 whose item no inventory holds (a lenient scan of every list: items.held_items)
+  gets one pocket row under that character, the shape the #121 pickup wrote (items.add_pocket_rows: slotid_pocket,
+  quantity 1, not equipped, Items (row << 4) | 1, a GUID of the console), read back after. Sold cards (7) and cards held
+  are skipped, so applying it again changes nothing. The same runs alone as the repair choice['repair'] 'card_items'
+  (no table entry changes). Refused: items_layout, inventory_damaged (the character's inventory breaks guns._view's
+  rules), item_limit (past money.ITEM_MAX), verify_failed. A full give is about 475 rows, 27 to 32 kB.
+  Not tested on a PS5: whether the map clears and whether the set counts on load or only on a pickup.
+
+CARD SETS (1.55.0, experimental 'cardsets'; choice['cards'] = 'sets_but_one', needs card_items 'give')
+  The 18 teams are the 18 sets (TwistIt names them CollectibleCards<Team>Set): 12 players each, Delights 18, each player
+  in one to six colours. SARC0001's 152 cards complete no team (at most 10 of 12 players), so a set is taken to be every
+  player of a team. The pick marks every card found and gives its item, except all cards of one player per team: one
+  whose entries are all zero (never found, sold or touched), the one with fewest cards first. That player is left for a
+  real pickup, which then completes the set, in case Don't Touch My Deck only counts at a pickup. In five teams (amhero,
+  eduni, joh, n1n, ratface) every player has three or more colours, so three cards stay. A team where every player has a
+  card touched is left as it is (no player left). Logged as card_sets_left_open with the cards left on the map.
+
+WYMAN'S SHELLS (1.55.0, GitHub #166)
+  WYMAN_SHELLS_ALL: the 15 keys the game's GameShape container americasstory000/collectibles/excon.zmt (layer
+  excon_projectcars) switches its 23 shell nodes on by. All 15 are unnamed Unique keys (they were among the 112), none
+  is in the 146 family. The three Transgressor keys are among them; the Mamba GT shells of saves/SARC0001's thread are
+  d2637ee8 and 50c8c888 (its other two candidates, 4e590c48 and 19b975a3, are not in the container). Which key is which
+  of the other cars is not settled. They are never in 'unidentified' or 'everything' (97 unnamed keys are left there).
+  Undo (experimental 'wymanshells', choice['repair'] 'wyman_shells'): each of the 15 found with a timestamp shared by
+  SWEEP_MIN or more entries goes back to (0, 0); shells scanned in play keep their own time and stay. No counter moves
+  (the sweep raised none). Not tested: whether the script counts the shells again once they are unmarked, or keeps the
+  car complete somewhere else (dev_notes/wyman_chain.md).
+
+HIDEOUT WATCHES (1.55.0, issues #116 and #138, 'gang watches camp not counting')
+  Eight hideouts hold one of the 34 luxury watches (HIDEOUT_WATCHES; 115 game-written saves, none breaks the pairing:
+  the key is found exactly when the hideout's watch slot, gangs.py 0e3a164e under a watch label, is taken). Once the key
+  is marked, picking the watch up there never registers, and the hideout never counts as cleared. So 'watches' leaves a
+  hideout's watch out until its slot is taken (logged hideout_watches_left_out), and the repair (experimental
+  'hideoutwatches', choice['repair'] 'hideout_watches') puts a hideout watch key found with a shared (SWEEP_MIN)
+  timestamp back to (0, 0) when its slot isn't taken, and lowers numcollected.collectibles and totalprogressmade.styles
+  by as many, the two rows the watches pick raised. The #116 save is stuck on Casa Guardia, Saber Shipping Facility and
+  Watson Bay Safehouse: all three keys carry the edit's stamp. Not tested: that the watch then spawns again and the
+  hideout clears. The other way out is gangs.py's clear (KEY MARKED): it takes the slot and leaves the key found; in a
+  save edit it runs first, so this repair then leaves that hideout's key alone.
 
 READ
   read() reports every category (entries, found, line value and percentage row, state, reason), the other groups
@@ -87,7 +187,13 @@ REFUSED (error code -> why; REASONS has the full text)
   kenton     not_offered     read only (see KENTON): a set is found, returned to Kenton and paid for, and only part
                              of that is in this section.
 
-KENTON (read)
+KENTON (read; 1.55.0 the key crack was tried and failed)
+  The item database names the 36 treasures (Golden Glove 09d9f1b2, Ivory Saint eda94909, ...) with their props
+  (prop_am_excon_<thing>_01a). joaat over 20 million names built like the card keys (collectible / collectibleexcon /
+  treasure / kenton / the six set names / ... + the prop and label words, with and without suffixes) hit none of the 30
+  keys, and they form no numbered family. In the game files the 30 keys appear only in the scenario region
+  spr_sea_tr_05 (a 64-entry collectible list beside gold doubloons and meteorites, no prop) and in the story000 master
+  script's sorted hash table, neither of which links a key to an item. So no treasure item is given.
   counter     numcollected.collectiblesetscompleted/story000 (dc34099e = joaat('collectiblesetscompleted')): 6 in
               both genuine completions (VIC, and the owner's newest playthrough in its three late saves), 0 in every
               other save. The line is totalprogressmade.soldkentontreasures = pct32(min(n, 5), 5) in all 25 of the
@@ -97,11 +203,55 @@ KENTON (read)
               ($7,100 owner, $7,700 VIC). The 1,000 test edit (fenced.doubloons = 1000) kept the line at 0.0 after the
               game's re-save, so the sale counter alone does not complete a set.
 
-RISK: medium for the proven writes (world pickups marked found stop spawning; card and watch items are not added),
-high for the experimental ones. Keep the backup.
+THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50.0, PS5)
+  After the Completion tab's WAiNK pick (scantargets: all 146 keys -> (save time, 5)) on a save where Wyman's Classic
+  Car Collection had paid out the '67 Transgressor and waited on the '70 Riata's parts, the Riata wrecks were gone from
+  Key Lento, Southwind and Shoeless Keys, WAiNK offered no scan, and the chain never moved again: Wyman's shells are
+  scan targets, the sweep marked them scanned, and the chain only moves on the game's own scan. So the family holds
+  mission-gated scans as well as the underwater discoveries and WAiNK locations, and nothing in a save says which
+  numbers they are (dev_notes/wyman_chain.md: no save here is from inside the chain, and the chain stage, BuckMe
+  request and scrapyard delivery are not located).
+  So the sweep is held back (code mission_scans; read() reports scanGate) until a save shows both:
+    * the story at 100 % (totalprogressmade.story): no story mission is left to wait for a scan;
+    * all five WYMAN entries found (stateFlags 5 or 7): the five cars of the Collections page's Wyman entry
+      (prog_collect_exp_wyman_stat1..5 are the car names), so the chain is over.
+  No game-written save here has a Wyman car collected (only bulk-edited 100% saves have the five entries found), so
+  for a played save this stays shut until a save shows how the game marks a car collected. The 'everything' pick
+  leaves the family out and logs scantargets_left_out; naming scantargets, waink or underwater raises mission_scans.
+  No repair is offered yet: which family numbers are Wyman's shells, and where the chain keeps its stage, are unknown.
+  1.53.0, the reporter's own saves (dev_notes/wyman_chain.md): his stuck save shows one sweep (one timestamp on 386
+  unique and 460 infinite entries), and it was not the WAiNK pick alone: it also marked the flamingos and 100 of the
+  112 unnamed keys (the flamingos and playlists pick, or Pick everything with experiments). The Wyman shells are
+  most likely among those 112, not in the 146 family:
+    * WYMAN_SHELLS['transgressor'] (459290fb, 53c7ad65, b02ce62e, all unnamed keys) are found, within half an hour of
+      each other, in exactly the two game-written saves whose Wyman text thread has Transgressor shells found (his: three,
+      'YES!!', 'one more', 'Last one!'), and in none of 30 game-written saves that don't;
+    * after the sweep his thread gained 'That's a wrap on the '70 Riata' and 'Looks like we can finally get started on
+      this Kit Car', with location texts he never sent (Shoeless Keys), so the script took the swept keys for shells.
+  So the unnamed keys (category unidentified; aliases playlists and flamingoplaylists) have the same gate. His save
+  also shows the game marks a collected Wyman car (1, 5): wymantransgressorvehicle was (1, 5) with the Transgressor
+  paid for and collected, and Save Garage never writes those keys, so the gate's second condition is what the game
+  writes. Still no repair: the chain had moved on (the Riata 'wrapped') on the swept keys, and where the script keeps
+  that stage is not located, so putting the keys back to (0, 0) alone would not give a state any game-written save
+  holds.
+  1.54.0 (GitHub #166, the Mamba GT step; dev_notes/wyman_chain.md): the owner's own save, swept and then played,
+  shows how it happens. At the next real scan (one Riata) the script counted the Riata and Kit Car shells from this
+  table, found them all marked and declared both cars complete, with no first-shell text. The Mamba GT shell keys are
+  not pinned (4 candidates in the one save inside that step), and where the script remembers a car as complete is not
+  located, so there is still no repair. 1.55.0: the 15 shell keys are pinned from the game files and always left out,
+  and an experimental undo is offered (WYMAN'S SHELLS).
+
+RISK: medium for the proven writes (watch items are not added; without card_items 'give' marked cards still spawn on
+the map, and picked up then they count as duplicates: Don't Touch My Deck stayed at 0 of 3 on a PS5, #121; the card
+items themselves are not PS5-tested), high for the experimental ones. Keep the backup.
 """
+import collections
+
 import featurelib as fl
+import carddata
 import checklist
+import discovery
+import gangs
 
 FEATURE = 'collectibles'
 SEC = 0xe4fcc5fa
@@ -169,11 +319,31 @@ MAGSTYLE_GROUPS = (('tattoo', 17, 'Magazine Tattoos'), ('makeup', 8, "Lucia's Ma
                    ('hairstylefemale', 7, "Lucia's Magazine Styles"), ('hairstylemale', 7, "Jason's Magazine Styles"))
 MAGSTYLES = {'%s%03d' % (g, n): fl.joaat('uniquelook%s%03d' % (g, n)) for g, k, _ in MAGSTYLE_GROUPS for n in range(1, k + 1)}
 WYMAN = {c: fl.joaat('wyman%svehicle' % c) for c in ('kitcar', 'mamba', 'riata', 'transgressor', 'deviant')}
+# shells of Wyman's cars among the unnamed unique keys, as far as game-written saves show them (THE SCAN FAMILY AND THE
+# MISSIONS, 1.53.0): read only, never written
+WYMAN_SHELLS = {'transgressor': (0x459290fb, 0x53c7ad65, 0xb02ce62e), 'mamba': (0xd2637ee8, 0x50c8c888)}
+# 1.55.0 (GitHub #166, WYMAN'S SHELLS below): all 15 shell keys, from the game's GameShape container
+# americasstory000/collectibles/excon.zmt (layer excon_projectcars): its per-node selectors switch a node on by these
+# CollectibleIds. Never in 'unidentified' or 'everything'; reset only by the experimental sweep undo (wyman_shells).
+WYMAN_SHELLS_ALL = (0x19bdda73, 0x572e80f9, 0x0860b7b9, 0x6c6cab75, 0xe821aa64, 0x459290fb, 0xf6181328, 0xd2637ee8,
+                    0xa0159a4d, 0x50c8c888, 0x33c441b0, 0xcefaf090, 0x53c7ad65, 0xb02ce62e, 0xabd9fea9)
+# a timestamp shared by this many entries of the two tables is a bulk edit's (SWEPT): no game-written save here has more
+# than 3 entries on one real time, and the 1 the game writes for hoops, magazines and some unnamed keys was never on a
+# shell or a luxury watch in a game-written save
+SWEEP_MIN = 20
+# 1.55.0 (issues #116 and #138, HIDEOUT WATCHES below): the gang hideouts whose loot includes one of the 34 luxury
+# watches -> that watch's key (115 game-written saves: the key is found exactly when the hideout's watch slot is taken)
+HIDEOUT_WATCHES = (('compoundkoltbowlingalley', 'crowex013'), ('compoundlapolillanegrafishwarehouse', 'crowex009'),
+                   ('compoundcriminalweaponsexport', 'crowex011'), ('compoundguardiabrothersdistributioncenter', 'blancgiroux011'),
+                   ('compoundguardiabrothersstagingpoint', 'crowex005'), ('compoundpttyabandonedcommunitycenter', 'novak006'),
+                   ('compoundpttyhouselockup', 'blancgiroux010'), ('compoundlapolillanegrasafehouse', 'blancgiroux012'))
 SCAN146 = _family(0x73eb3813, '%03d', range(1, 147))      # underwater discoveries + other scan targets (not split)
 UNDERWATER_KNOWN = (0xe1551980,)                           # #046, found at A0 two minutes before the Ocio doubloons
 DOUBLOONS_OCIO = _family(0xf69a5e42, '%d', range(0, 4))
 GOLD_DOUBLOONS = [fl.joaat('golddoubloonlocation%03d' % n) for n in range(1, 100)]
 INF303 = _family(0xd693c97f, '%03d', range(1, 304))
+METEORITES = INF303                                        # the 303 family are the meteorites (see PICKUPS)
+AHOL_MAP = 0x570bff9c                                      # the Discovery category streetartahol (discovery.py)
 # The treasures of Kenton's five other wrecks (6 sets with the N.S. del Ocio doubloons): the only entries ever in state
 # 7, all 30 of them in the owner's completed playthrough; in VIC found in one dive session (stateFlags 5 there).
 KENTON_TREASURES = (0x82c98b2b, 0x6582624d, 0xee45df9f, 0xd6057100, 0xdf7ca845, 0x97b48f8b, 0x691fe532, 0xc138c2c1,
@@ -224,6 +394,14 @@ CARDS = [int(x, 16) for x in ''.join((
     'f10cc09c f114c845 f1d4484b f2cc2369 f4b78cdd f4d87bb4 f50a7b2f f55317af f6895f6b f694607c f69a5487 f86da63b ',
     'f8860e6b f9675d91 f96fde74 f9facab0 fa9daf56 fabee403 fb848249 fd33c453 fd41e095 ff358ccb ff938ecf fff7d795 ',
 )).split()]   # the 480 InfiniteCollectibles keys with no numeric suffix
+# 1.55.0 (GitHub #121, CARD ITEMS below): each card's item, team (its set), player and label (carddata.py, generated by
+# tools/gen_carddata.py from the game's item database)
+CARD_ITEM = {k: i for k, i, _, _, _ in carddata.CARDS}
+CARD_TEAM = {k: t for k, _, t, _, _ in carddata.CARDS}
+CARD_PLAYER = {k: p for k, _, _, p, _ in carddata.CARDS}
+CARD_LABEL = {k: lb for k, _, _, _, lb in carddata.CARDS}
+CARD_TEAMS = tuple(dict.fromkeys(t for _, _, t, _, _ in carddata.CARDS))
+CARD_CHARACTERS = ('lucia', 'jason')
 
 # category -> (checklist line key or None, state, refusal code or None)
 CATEGORIES = (
@@ -234,9 +412,9 @@ CATEGORIES = (
     ('magazinestyles', 'styles', 'experimental', 'unproven_format'),
     ('flamingos', None, 'experimental', 'unproven_format'),
     ('scantargets', 'waink', 'experimental', 'unproven_format'),       # the 146-key family: underwater + WAiNK, not split
-    ('unidentified', None, 'experimental', 'unproven_format'),         # the 112 unnamed unique keys (the 5 posters among them)
+    ('unidentified', None, 'experimental', 'unproven_format'),         # the 97 unnamed unique keys (the 5 posters among them)
     ('kenton', 'kenton', 'experimental', 'unproven_format'),
-    ('extras', None, 'experimental', 'unproven_format'),               # Ahol street art, gold doubloons, the 303 family
+    ('extras', None, 'experimental', 'unproven_format'),               # Ahol street art, gold doubloons, meteorites
     ('underwater', 'underwater', 'alias', None),
     ('waink', 'waink', 'alias', None),
     ('playlists', None, 'alias', None),
@@ -261,16 +439,22 @@ REASONS = {
     'scantargets': 'The 146 keys of the numbered family (prefix state 73eb3813) hold the 33 underwater discoveries and the '
                    'WAiNK locations; nothing in a save says which numbers are which, so every one of them is marked found '
                    '(the 100% saves have all 146) and both lines are set to 100. In two 100% saves all 146 were written '
-                   'by a bulk edit and the game kept them; no 146-key scan was ever played in the saves here. Experimental.',
-    'unidentified': 'The 112 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and some magazines, '
-                    'books and comics are among them). Every one is found in both 100% saves. Experimental.',
+                   'by a bulk edit and the game kept them; no 146-key scan was ever played in the saves here. Their '
+                   'map category is probably 0xa452f0bf (discovery.py, unknown), which is left alone. The family also '
+                   'holds scans missions wait for (the wrecks of Wyman\'s Classic Car Collection), so it is only '
+                   'written once the story is complete and all five Wyman cars are collected. Experimental.',
+    'unidentified': 'The 97 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and some magazines, '
+                    'books and comics are among them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
+                    'Classic Car Collection are never marked (WYMAN\'S SHELLS). Experimental.',
     'kenton': 'The 30 treasures of the five other wrecks (stateFlags 7 once returned, as the game writes it) and the four '
               'N.S. del Ocio doubloon pickups (3 + 3 + 3 + 1 = 10), numcollected.collectiblesetscompleted = 6 and the line '
               'at 100. Kenton\'s payment (lifetimemoneyearned.soldkentontreasures) is not written: no money is made up. '
               'The sets show as completed; whether the game also wants them handed over is not known. Experimental.',
     'extras': 'Collectibles with no checklist line: the 112 Ahol street-art spots, the 99 gold doubloon pickups and the 303 '
-              'numbered entries of the infinite table (the second listing of bb37d528 stays empty, as in the 100% saves). '
-              'The five Ultimate Edition Wyman cars and the hoops (hoops.py) are left alone. Experimental.',
+              'meteorites (the second listing of bb37d528 stays empty, as in the 100% saves), written as the game '
+              'writes a pickup, with numcollected.collectibles and the Ahol map category (see PICKUPS); they are not '
+              'put in the pockets. The five Ultimate Edition Wyman cars and the hoops (hoops.py) are left alone. '
+              'Experimental.',
 }
 LINE_SETS = {'magazines': ('magazines', 'bookswaps'), 'styles': ('watches', 'magazinestyles')}
 LINE_LABELS = {'magazines': 'Magazines, books & comics, part of 100% completion',
@@ -333,15 +517,169 @@ def _line(st, key):
             'of': ln['of'], 'percentRow': 'totalprogressmade.%s' % (ln['qual'] if isinstance(ln['qual'], str) else fl.hexid(ln['qual']))}
 
 
+GATED = ('scantargets', 'unidentified')     # the categories scan_gate holds back
+
+
+def scan_gate(tabs, st):
+    """Whether the 146-key scan family may be swept (THE SCAN FAMILY AND THE MISSIONS): {'open', 'waitingFor' (subset
+    of ['story', 'wyman']), 'storyPercent', 'wymanCars': {car: collected}}."""
+    cars = {}
+    for c, k in WYMAN.items():
+        ps = tabs['U']['pos'].get(k & M32)
+        cars[c] = bool(ps) and _entry(tabs, 'U', ps[0])[1] in (DONE, RETURNED)
+    story = st.value(TP, 'story')
+    waiting = ([] if story is not None and story >= 99.999 else ['story']) + ([] if all(cars.values()) else ['wyman'])
+    return {'open': not waiting, 'waitingFor': waiting, 'storyPercent': story, 'wymanCars': cars}
+
+
+def _stamps(tabs):
+    """How many entries of the two tables carry each non-zero timestamp (SWEEP_MIN)."""
+    n = collections.Counter()
+    for name in ('U', 'I'):
+        for v in tabs[name]['cols'][K_TIME][1]:
+            if int(v):
+                n[int(v)] += 1
+    return n
+
+
+def _swept(tabs, name, k, stamps):
+    """True when key k's entry is found (5 or 7) with a timestamp a bulk edit shared (SWEEP_MIN)."""
+    ps = tabs[name]['pos'].get(k & M32)
+    if not ps:
+        return False
+    e = _entry(tabs, name, ps[0])
+    return e[1] in (DONE, RETURNED) and stamps.get(e[0], 0) >= SWEEP_MIN
+
+
+def _shells(tabs, stamps):
+    """The 15 Wyman shell keys: [{'key', 'car' (the pinned ones), 'entry', 'found', 'swept'}]."""
+    car = {k: c for c, ks in WYMAN_SHELLS.items() for k in ks}
+    out = []
+    for k in WYMAN_SHELLS_ALL:
+        ps = tabs['U']['pos'].get(k & M32)
+        e = _entry(tabs, 'U', ps[0]) if ps else None
+        out.append({'key': fl.hexid(k), 'car': car.get(k), 'entry': list(e) if e else None,
+                    'found': bool(e) and e[1] in (DONE, RETURNED), 'swept': _swept(tabs, 'U', k, stamps)})
+    return out
+
+
+def _hideout_watch_taken(st, owner):
+    """True when the hideout's watch slot is taken (gangs.py: 0e3a164e under a slot whose 6112a557 label is a watch)."""
+    o = fl.joaat(owner)
+    for q in gangs.SLOTS:
+        item = st.value(gangs.B_SLOT_ITEM, q, o)
+        if item and gangs.ITEM_LABELS.get(item & M32) in gangs.WATCH_LABELS and st.value(gangs.B_SLOT_TAKEN, q, o):
+            return True
+    return False
+
+
+def _hideout_watches(tabs, st, stamps):
+    """The 8 hideout watches: [{'owner', 'name' (the map's), 'watch', 'key', 'taken', 'found', 'swept'}]."""
+    out = []
+    for owner, w in HIDEOUT_WATCHES:
+        k = WATCHES[w]
+        ps = tabs['U']['pos'].get(k & M32)
+        e = _entry(tabs, 'U', ps[0]) if ps else (0, 0)
+        out.append({'owner': owner, 'name': gangs.MAP_NAMES[owner][1], 'watch': w, 'key': fl.hexid(k),
+                    'taken': _hideout_watch_taken(st, owner), 'found': e[1] in (DONE, RETURNED),
+                    'swept': _swept(tabs, 'U', k, stamps)})
+    return out
+
+
+def _held_out_watches(tabs, st):
+    """Watch names the watches pick leaves out: a hideout's watch whose slot the hideout hasn't had taken."""
+    return {h['watch'] for h in _hideout_watches(tabs, st, {}) if not h['taken']}
+
+
+def _card_flags(tabs, edits=None):
+    """{card key: stateFlags} of each card's entry, counting the edits queued."""
+    q = (edits or {}).get(('I', K_FLAGS), {})
+    out = {}
+    for k in CARDS:
+        i = tabs['I']['pos'][k][0]
+        out[k] = int(q[i]) if i in q else _entry(tabs, 'I', i)[1]
+    return out
+
+
+def _sets_plan(tabs):
+    """'Every card but one player per team' (CARD SETS): per team the player left on the map, one with no card of theirs
+    found, sold or touched (all-zero entries), the one with fewest cards first, then the first in CARDS order.
+    -> [{'team', 'name', 'player', 'leftOut': [keys], 'mark': [keys]} | {'team', 'name', 'player': None}]."""
+    plan = []
+    for team in CARD_TEAMS:
+        players = collections.OrderedDict()
+        for k in CARDS:
+            if CARD_TEAM[k] == team:
+                players.setdefault(CARD_PLAYER[k], []).append(k)
+        free = [p for p, ks in players.items()
+                if all(not any(_entry(tabs, 'I', i)) for k in ks for i in tabs['I']['pos'][k][:1])]
+        if not free:
+            plan.append({'team': team, 'name': carddata.TEAM_NAMES[team], 'player': None, 'leftOut': [], 'mark': []})
+            continue
+        p = min(free, key=lambda x: len(players[x]))
+        plan.append({'team': team, 'name': carddata.TEAM_NAMES[team], 'player': p, 'leftOut': players[p],
+                     'mark': [k for q, ks in players.items() if q != p for k in ks]})
+    return plan
+
+
+def _card_items(b, tabs):
+    """{'held', 'missing', 'sold'} of the card items, or None when the inventory can't be read: held = cards
+    found (5) whose item some inventory holds, missing = found without it (the #121 case), sold = cards at 7."""
+    import items
+    import money
+    try:
+        held = items.held_items(b, CARD_ITEM.values())
+    except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    flags = _card_flags(tabs)
+    found = [k for k in CARDS if flags[k] == DONE]
+    miss = [k for k in found if CARD_ITEM[k] not in held]
+    return {'held': len(found) - len(miss), 'missing': len(miss), 'sold': sum(1 for k in CARDS if flags[k] == RETURNED)}
+
+
 def _unnamed_pct(st):
     return {'66d7b9dd': st.value(TP, 0x66d7b9dd), '69ed6abb': st.value(TP, 0x69ed6abb)}
 
 
+def _ahol_map(s):
+    """'complete' | 'not_started' | [bits set, bits] of the Ahol map category (discovery.py), or None when the save has
+    no Discovery section."""
+    if not any(e[0] == discovery.SEC for e in s.ents):
+        return None
+    names, recs = discovery._state(s.text(discovery.SEC))
+    if AHOL_MAP in names:
+        return 'complete'
+    return [recs[AHOL_MAP]['found'], recs[AHOL_MAP]['bits']] if AHOL_MAP in recs else 'not_started'
+
+
 # ---------------------------------------------------------------------------------------------- read
 def _unnamed_unique(tabs):
-    """The unique keys no group names (112 in every save)."""
+    """The unique keys no group names (97 in every save; the 15 Wyman shells are named since 1.55.0)."""
     known = _known_sets()[0]
     return [k for k in tabs['U']['pos'] if k not in known]
+
+
+def _flamingo_items(tabs):
+    """Read raw records for each flamingo; unknown or ambiguous records are not all-zero entries."""
+    items = []
+    for suffix, k in FLAMINGOS.items():
+        records = []
+        for i in tabs['U']['pos'].get(k & M32, []):
+            timestamp, flags = _entry(tabs, 'U', i)
+            records.append({'index': i, 'timestamp': timestamp, 'flags': flags})
+        if not records:
+            state = 'missing'
+        elif len(records) > 1:
+            state = 'duplicate'
+        elif records[0]['flags'] in (DONE, RETURNED):
+            state = 'recorded_found'
+        elif records[0]['timestamp'] == 0 and records[0]['flags'] == 0:
+            state = 'zero'
+        else:
+            state = 'unknown'
+        items.append({'suffix': suffix, 'name': 'pinkflamingoslocation' + suffix, 'hash': fl.hexid(k),
+                      'state': state, 'records': records})
+    return items
 
 
 def _universe(cat, tabs=None):
@@ -370,7 +708,7 @@ def _universe(cat, tabs=None):
 def _known_sets():
     u = (set(HOOPS) | set(AHOL) | set(FLAMINGOS.values()) | set(MAGAZINES.values()) | set(MAGAZINE_UNNAMED.values()) |
          set(MAGAZINE_PROBABLE) | set(BOOKSWAPS.values()) | set(WATCHES.values()) | set(MAGSTYLES.values()) |
-         set(WYMAN.values()) | set(SCAN146) | set(KENTON_TREASURES))
+         set(WYMAN.values()) | set(SCAN146) | set(KENTON_TREASURES) | set(WYMAN_SHELLS_ALL))
     i = set(CARDS) | set(DOUBLOONS_OCIO) | set(GOLD_DOUBLOONS) | set(INF303)
     return u, i
 
@@ -398,41 +736,64 @@ def read(b):
          'gameTotal': 34, 'needed': 30, 'identified': len(mags) + len(BOOKSWAPS)})
     cat('bookswaps', 'MAGAZINES, BOOKS & COMICS FOUND (book swaps)', len(BOOKSWAPS), fb, _line(st, 'magazines'),
         {'names': 'collectiblelibrarybook001..007', 'gameTotal': 7})
+    stamps = _stamps(tabs)
     cf = _found(tabs, I, CARDS)
     card_e = [_entry(tabs, I, tabs[I]['pos'][k][0]) for k in CARDS if k in tabs[I]['pos']]
+    card_items = _card_items(b, tabs)
+    plan = _sets_plan(tabs)
+    try:
+        import guns
+        active = guns._active_character(b)
+    except Exception:                                  # noqa: BLE001  a save without a player section: no default
+        active = None
     cat('cards', 'COLLECTIBLE CARD SETS FOUND', len(CARDS), cf, _line(st, 'cardsets'),
         {'foundCountSum': sum(e[2] for e in card_e), 'counter': st.value(NC, 'collectiblecards'),
          'counterMatches': st.value(NC, 'collectiblecards') == cf[0], 'sets': 18, 'needed': 15,
          'turnedIn': sum(1 for e in card_e if e[3]), 'turnedInSum': sum(e[3] for e in card_e),
          'setsTurnedIn': st.value(*CARD_SETS_TURNED_IN),
          'soldDollars': st.value('lifetimemoneyearned', 'soldsportscards'),
-         'needs': "choice['card_items'] = 'skip' (card items are not added to the inventory)"})
+         'needs': "choice['card_items'] = 'skip' or 'give' (with card_character: one pocket row per card found)",
+         'items': card_items, 'activeCharacter': active,
+         'setsButOne': {'teams': [{'team': p['team'], 'name': p['name'], 'player': p['player'],
+                                   'leftOut': [CARD_LABEL[k] for k in p['leftOut']],
+                                   'toMark': sum(1 for k in p['mark'] if not any(_entry(tabs, I, tabs[I]['pos'][k][0])))}
+                                  for p in plan],
+                        'open': sum(1 for p in plan if p['player']),
+                        'toMark': sum(1 for p in plan for k in p['mark'] if not any(_entry(tabs, I, tabs[I]['pos'][k][0])))}})
     fw = _found(tabs, U, WATCHES.values())
+    hideouts = _hideout_watches(tabs, st, stamps)
     cat('watches', 'DISCOVERED STYLES (luxury watches)', len(WATCHES), fw, _line(st, 'styles'),
-        {'brands': {b: _found(tabs, U, [v for n, v in WATCHES.items() if n[:-3] == b])[0] for b, _ in WATCH_BRANDS},
-         'gameTotal': 34, 'needs': "choice['watch_items'] = 'skip' (watch garments are not added to the wardrobe)"})
+        {'brands': {br: _found(tabs, U, [v for n, v in WATCHES.items() if n[:-3] == br])[0] for br, _ in WATCH_BRANDS},
+         'gameTotal': 34, 'needs': "choice['watch_items'] = 'skip' (watch garments are not added to the wardrobe)",
+         'hideouts': hideouts, 'hideoutHeld': sum(1 for h in hideouts if not h['taken'] and not h['found'])})
     fs = _found(tabs, U, MAGSTYLES.values())
     cat('magazinestyles', 'DISCOVERED STYLES (magazine styles)', len(MAGSTYLES), fs, _line(st, 'styles'),
         {'groups': {g: _found(tabs, U, [v for n, v in MAGSTYLES.items() if n[:-3] == g])[0] for g, _, _ in MAGSTYLE_GROUPS},
          'gameTotal': 45, 'unidentified': 6, 'stylesLineNeeded': 70, 'stylesIdentified': len(WATCHES) + len(MAGSTYLES)})
     cat('flamingos', 'COCAINE FLAMINGOS DESTROYED', len(FLAMINGOS), _found(tabs, U, FLAMINGOS.values()),
         {'label': 'COCAINE FLAMINGOS DESTROYED', 'of': 100, 'percentRowCandidates': _unnamed_pct(st)},
-        {'names': 'pinkflamingoslocation<NNN><a-d>', 'needed': 100})
+        {'names': 'pinkflamingoslocation<NNN><a-d>', 'needed': 100, 'items': _flamingo_items(tabs)})
+    gate = scan_gate(tabs, st)
+    held = {'scanGate': gate, 'blocked': None if gate['open'] else 'mission_scans'}
     cat('scantargets', 'UNDERWATER DISCOVERIES + WAiNK LOCATIONS (the 146-key family)', len(SCAN146), _found(tabs, U, SCAN146), _line(st, 'waink'),
-        {'underwaterLine': _line(st, 'underwater'), 'needs': 'both lines are set to 100 when all 146 are found'})
+        dict(held, underwaterLine=_line(st, 'underwater'), needs='both lines are set to 100 when all 146 are found'))
     unk_keys = [k for k in tabs[U]['pos'] if k not in _known_sets()[0]]
-    cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (112 unnamed unique keys, the playlist posters among them)', len(unk_keys),
-        _found(tabs, U, unk_keys), {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)})
+    cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (97 unnamed unique keys, the playlist posters among them)', len(unk_keys),
+        _found(tabs, U, unk_keys), {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
+        dict(held, wymanShells={c: _found(tabs, U, ks)[0] for c, ks in WYMAN_SHELLS.items()},
+             wymanShellsLeftOut=len(WYMAN_SHELLS_ALL)))
     ex_u, ex_i = list(AHOL), list(GOLD_DOUBLOONS) + list(INF303)
     fx_u, fx_i = _found(tabs, U, ex_u), _found(tabs, I, ex_i)
-    cat('extras', 'EXTRA COLLECTIBLES (Ahol street art, gold doubloons, the 303 family)', len(ex_u) + len(set(ex_i)),
-        (fx_u[0] + fx_i[0], fx_u[1] + fx_i[1], fx_u[2] + fx_i[2]), None)
+    cat('extras', 'EXTRA COLLECTIBLES (Ahol street art, gold doubloons, meteorites)', len(ex_u) + len(set(ex_i)),
+        (fx_u[0] + fx_i[0], fx_u[1] + fx_i[1], fx_u[2] + fx_i[2]), None,
+        {'ahol': fx_u[0], 'goldDoubloons': _found(tabs, I, GOLD_DOUBLOONS)[0],
+         'meteorites': _found(tabs, I, list(dict.fromkeys(METEORITES)))[0], 'aholMap': _ahol_map(s)})
     cat('underwater', 'UNDERWATER DISCOVERIES FOUND', 33, _found(tabs, U, UNDERWATER_KNOWN), _line(st, 'underwater'),
-        {'identified': len(UNDERWATER_KNOWN), 'family146Found': _found(tabs, U, SCAN146)[0]})
-    cat('waink', 'WAiNK LOCATIONS SCANNED', 108, (0, 0, 0), _line(st, 'waink'), {'identified': 0, 'needed': 100})
+        dict(held, identified=len(UNDERWATER_KNOWN), family146Found=_found(tabs, U, SCAN146)[0]))
+    cat('waink', 'WAiNK LOCATIONS SCANNED', 108, (0, 0, 0), _line(st, 'waink'), dict(held, identified=0, needed=100))
     cat('playlists', 'UNIQUE PLAYLISTS COMPLETED', 5, (0, 0, 0),
         {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
-        {'identified': 0, 'posters': {'The Sniper of La Perle': 4, 'The Vault Radio': 1}})
+        dict(held, identified=0, posters={'The Sniper of La Perle': 4, 'The Vault Radio': 1}))
     dbl = [_entry(tabs, I, tabs[I]['pos'][k][0]) for k in DOUBLOONS_OCIO]
     tre = [_entry(tabs, U, tabs[U]['pos'][k][0]) for k in KENTON_TREASURES if k in tabs[U]['pos']]
     kl, sets = _line(st, 'kenton'), st.value(*KENTON_SETS)
@@ -455,9 +816,18 @@ def read(b):
         'wymanCars': {'entries': 5, 'found': _found(tabs, U, WYMAN.values())[0], 'checklistLine': None},
         'scanFamily146': {'entries': 146, 'found': _found(tabs, U, SCAN146)[0],
                           'foundNumbers': [n for n, k in enumerate(SCAN146, 1) if _entry(tabs, U, tabs[U]['pos'][k][0])[1] == DONE]},
-        'goldDoubloons': {'entries': 99, 'found': sum(1 for e in gd if e[1] == DONE), 'doubloons': sum(e[2] for e in gd)},
-        'infinite303': {'entries': 303, 'found': _found(tabs, I, INF303)[0], 'listedTwice': 'bb37d528'},
+        'goldDoubloons': {'entries': 99, 'found': sum(1 for e in gd if e[1] == DONE), 'doubloons': sum(e[2] for e in gd),
+                          'foundNumbers': [n for n, e in enumerate(gd, 1) if e[1] == DONE]},   # golddoubloonlocation%03d (the Teleport map)
+        'infinite303': {'entries': 303, 'found': _found(tabs, I, INF303)[0], 'listedTwice': 'bb37d528',
+                        'what': 'meteorites'},
+        'wymanShells': {'entries': len(WYMAN_SHELLS_ALL), 'shells': _shells(tabs, stamps)},
     }
+    shells = other['wymanShells']['shells']
+    other['wymanShells'].update(found=sum(1 for x in shells if x['found']), swept=sum(1 for x in shells if x['swept']))
+    repairs = {'cardItems': None if card_items is None else {'missing': card_items['missing'], 'held': card_items['held']},
+               'wymanShells': {'swept': [x['key'] for x in shells if x['swept']], 'experimental': True},
+               'hideoutWatches': {'stuck': [{'owner': h['owner'], 'name': h['name'], 'watch': h['watch']}
+                                            for h in hideouts if h['swept'] and not h['taken']], 'experimental': True}}
     known_u, known_i = _known_sets()
     unk_u = [k for k in tabs[U]['pos'] if k not in known_u]
     unk_i = [k for k in tabs[I]['pos'] if k not in known_i]
@@ -465,7 +835,7 @@ def read(b):
         [fl.hexid(k) for k in unk_i if any(_entry(tabs, I, tabs[I]['pos'][k][0]))]
     found_unk = len(found_unk_keys)
     styles_found = fw[0] + fs[0]
-    return {'feature': FEATURE, 'saveTime': _save_time(s), 'categories': cats, 'other': other,
+    return {'feature': FEATURE, 'saveTime': _save_time(s), 'categories': cats, 'other': other, 'repairs': repairs,
             'lines': {'magazines': {'identifiedFound': fm[0] + fb[0], 'line': _line(st, 'magazines')},
                       'styles': {'identifiedFound': styles_found, 'line': _line(st, 'styles')}},
             'tables': {'unique': N_ENTRIES['U'], 'infinite': N_ENTRIES['I'], 'infiniteKeys': len(tabs[I]['pos']),
@@ -480,6 +850,8 @@ def read(b):
                       'Cards a player turned in (turnedIn) are reported; the card-set percentage may follow sets '
                       'turned in rather than cards found, which no save settles.',
                       'DISCOVERED STYLES reaches 70 / 70 only with the watches and the experimental magazine styles (73 keys).',
+                      'Extras (experimental) write gold doubloons and meteorites the way the game writes a pickup '
+                      '(with numcollected.collectibles, not in the pockets) and complete the Ahol map category.',
                       'Marking pickups found may stop them spawning in the world; keep the backup.']}
 
 
@@ -525,6 +897,12 @@ def _mark(tabs, name, keys, new, edits, log, what):
     return n
 
 
+def _newly(tabs, edits, name, keys):
+    """How many of keys this edit marks (their first entry is among the queued edits)."""
+    queued = edits.get((name, K_FLAGS), {})
+    return sum(1 for k in dict.fromkeys(keys) if (tabs[name]['pos'].get(k & M32) or [None])[0] in queued)
+
+
 def _write(t, tabs, edits):
     spans = []
     for (name, col), changes in edits.items():
@@ -552,6 +930,7 @@ def _categories(choice):
     return list(dict.fromkeys(out))
 
 
+NO_SELECT = ('kenton', 'extras')                          # categories with a fixed set of keys (no selection)
 SEL_CODES = {'magazines': 'unknown_magazine', 'bookswaps': 'unknown_bookswap', 'cards': 'unknown_card',
              'watches': 'unknown_watch', 'magazinestyles': 'unknown_style', 'flamingos': 'unknown_flamingo',
              'scantargets': 'unknown_scan', 'unidentified': 'unknown_collectible', 'kenton': 'unknown_kenton',
@@ -595,12 +974,44 @@ def _all_found(tabs, edits, name, keys):
     return True
 
 
+REPAIRS = ('card_items', 'wyman_shells', 'hideout_watches')
+REPAIR_EXP = {'wyman_shells': 'wymanshells', 'hideout_watches': 'hideoutwatches'}    # repairs only offered as experiments
+
+
+def _reset(tabs, name, i, edits):
+    """Queue entry i back to all zero (the sweep undo and the hideout watch repair)."""
+    for col in COLS[name][1:]:
+        edits.setdefault((name, col), {})[i] = b'0'
+
+
+def _give_cards(b, tabs, edits, who):
+    """The card items of every card found (stateFlags 5, counting this edit) that no inventory holds yet, one pocket row
+    each under who (CARD ITEMS). -> (new bytes, log). Sold cards (7) and cards already held are skipped."""
+    import items
+    flags = _card_flags(tabs, edits)
+    found = [k for k in CARDS if flags[k] == DONE]
+    held = items.held_items(b, CARD_ITEM.values())
+    give = [k for k in found if CARD_ITEM[k] not in held]
+    if not give:
+        return b, []
+    out, n = items.add_pocket_rows(b, who, [CARD_ITEM[k] for k in give])
+    after = items.held_items(out, CARD_ITEM.values())
+    if n != len(give) or any(CARD_ITEM[k] not in after for k in found) or after - held != {CARD_ITEM[k] for k in give}:
+        raise fl.FeatureError('verify_failed')
+    return out, [{'what': 'card_items', 'label': 'Collectible card items given (%s)' % who.capitalize(), 'from': len(found) - len(give),
+                  'to': len(found), 'character': who, 'items': n, 'cards': [fl.hexid(k) for k in give]}]
+
+
 def apply(b, choice=None):
     """choice: {'categories': 'all' | [category, ...],   'all' = magazines + cards + watches; 'styles' = watches +
-                                                          magazinestyles
-               'card_items': 'skip',                    required for cards (no card items are added)
+                                                          magazinestyles; [] for the repairs alone
+               'card_items': 'skip' | 'give',           required for cards: 'give' also puts the card items in a pocket
+               'card_character': 'lucia' | 'jason',     whose pocket ('give' and the card_items repair)
+               'cards': 'all' | [name | hex, ...] | 'sets_but_one'   the last: CARD SETS (experimental 'cardsets', 'give')
                'watch_items': 'skip',                   required for watches (no watch garments are added)
-               'experimental': ['bookswaps', 'magazinestyles', 'flamingos'],   required for those
+               'repair': ['card_items' | 'wyman_shells' | 'hideout_watches', ...]   (the last two experimental:
+                                                          'wymanshells', 'hideoutwatches')
+               'experimental': ['bookswaps', 'magazinestyles', 'flamingos', ...],   required for those
                '<category>': 'all' | [name | hex, ...]} -> (new bytes, log).
     Refused categories raise their code (see REASONS)."""
     choice = choice or {}
@@ -616,19 +1027,59 @@ def apply(b, choice=None):
             raise fl.FeatureError(BY_CAT[c][3])
         if BY_CAT[c][2] == 'experimental' and c not in exp:
             raise fl.FeatureError('unproven_format')
-    if 'cards' in cats and choice.get('card_items') != 'skip':
+    repairs = choice.get('repair') or []
+    if isinstance(repairs, str) or not isinstance(repairs, (list, tuple)) or any(r not in REPAIRS for r in repairs):
+        raise fl.FeatureError('bad_request')
+    for r in repairs:
+        if r in REPAIR_EXP and REPAIR_EXP[r] not in exp:
+            raise fl.FeatureError('unproven_format')
+    card_items = choice.get('card_items')
+    if 'cards' in cats and card_items not in ('skip', 'give'):
         raise fl.FeatureError('card_items_unknown')
     if 'watches' in cats and choice.get('watch_items') != 'skip':
         raise fl.FeatureError('watch_items_unknown')
+    give = ('cards' in cats and card_items == 'give') or 'card_items' in repairs
+    who = choice.get('card_character')
+    if give and who not in CARD_CHARACTERS:
+        raise fl.FeatureError('bad_request')
+    sets_pick = 'cards' in cats and choice.get('cards') == 'sets_but_one'
+    if sets_pick and ('cardsets' not in exp or card_items != 'give'):
+        raise fl.FeatureError('unproven_format' if 'cardsets' not in exp else 'bad_request')
 
     s = fl.Save(b)
     t = s.text(SEC)
     tabs = _tables(t)
     now = _save_time(s)
     st = fl.Stats(s.text(fl.STATS))
-    sels = {c: (_select(choice.get(c, 'all'), _universe(c, tabs), SEL_CODES[c]) if c not in ('kenton', 'extras') else None)
-            for c in cats}
-    edits, log, marked = {}, [], {}
+    stamps = _stamps(tabs)
+    gate_log = []
+    names = [x for x in (raw if isinstance(raw, (list, tuple)) else ()) if x != 'everything']
+    for held_cat in GATED:
+        if held_cat not in cats:
+            continue
+        gate = scan_gate(tabs, st)
+        if gate['open']:
+            continue
+        if any(held_cat in ALIASES.get(x, (x,)) for x in names):
+            raise fl.FeatureError('mission_scans')
+        cats.remove(held_cat)                     # 'everything': left out (THE SCAN FAMILY AND THE MISSIONS)
+        gate_log.append({'what': held_cat + '_left_out', 'code': 'mission_scans', 'waitingFor': gate['waitingFor']})
+    sels, plan = {}, None
+    for c in cats:
+        if c in NO_SELECT:
+            sels[c] = None
+        elif c == 'cards' and sets_pick:
+            plan = _sets_plan(tabs)
+            sels[c] = [(fl.hexid(k), k) for p in plan for k in p['mark']]
+        else:
+            sels[c] = _select(choice.get(c, 'all'), _universe(c, tabs), SEL_CODES[c])
+    if 'watches' in sels:                         # HIDEOUT WATCHES: a hideout's watch only once its slot is taken
+        held_out = _held_out_watches(tabs, st)
+        left = [n for n, _ in sels['watches'] if n in held_out]
+        sels['watches'] = [x for x in sels['watches'] if x[0] not in held_out]
+        if left:
+            gate_log.append({'what': 'hideout_watches_left_out', 'watches': sorted(left)})
+    edits, log, marked = {}, list(gate_log), {}
     for c in cats:
         marked[c] = 0
         for table, keys, new in _jobs(c, sels[c], tabs, now):
@@ -637,25 +1088,51 @@ def apply(b, choice=None):
         item = {'what': c, 'marked': marked[c]}
         if BY_CAT[c][2] == 'experimental':
             item['experimental'] = True
-        if c not in ('kenton', 'extras'):
+        if c not in NO_SELECT:
             table, shape = SHAPES[c]
             item['entry'] = [1 if shape == 'one' else now, DONE] + ([1, 0] if table == 'I' else [])
         log.append(item)
+    if plan is not None:
+        log.append({'what': 'card_sets_left_open', 'experimental': True,
+                    'teams': [{'team': p['team'], 'name': p['name'], 'player': p['player'],
+                               'leftOut': [CARD_LABEL[k] for k in p['leftOut']]} for p in plan]})
 
-    # stats: the two lines that have no counter follow the number of entries newly found
+    # the repairs: entries back to (0, 0)
+    unmarked = {'styles': 0, 'collectibles': 0}
+    if 'wyman_shells' in repairs:
+        reset = [k for k in WYMAN_SHELLS_ALL if _swept(tabs, 'U', k, stamps)]
+        for k in reset:
+            _reset(tabs, 'U', tabs['U']['pos'][k][0], edits)
+        log.append({'what': 'wyman_shells_reset', 'experimental': True, 'reset': [fl.hexid(k) for k in reset],
+                    'kept': [fl.hexid(k) for k in WYMAN_SHELLS_ALL if k not in reset and _found(tabs, 'U', [k])[0]]})
+    if 'hideout_watches' in repairs:
+        fixed = [h for h in _hideout_watches(tabs, st, stamps) if h['swept'] and not h['taken']]
+        for h in fixed:
+            _reset(tabs, 'U', tabs['U']['pos'][WATCHES[h['watch']]][0], edits)
+        unmarked['styles'] = unmarked['collectibles'] = len(fixed)
+        log.append({'what': 'hideout_watches_reset', 'experimental': True,
+                    'hideouts': [{'owner': h['owner'], 'name': h['name'], 'watch': h['watch']} for h in fixed]})
+
+    # stats: the two lines that have no counter follow the number of entries newly found (or reset)
     for line, members in LINE_SETS.items():
-        n = sum(marked.get(c, 0) for c in members)
+        n = sum(marked.get(c, 0) for c in members) - unmarked.get(line, 0)
         if n:
             ln = _line(st, line)
             if ln['percent'] is None:
                 raise fl.FeatureError('layout_changed')
-            st.set(TP, checklist.BY_KEY[line]['qual'], fl.pct32(ln['value'] + n, ln['of']), LINE_LABELS[line])
-    n_coll = marked.get('cards', 0) + marked.get('watches', 0) + marked.get('magazinestyles', 0)
+            st.set(TP, checklist.BY_KEY[line]['qual'], fl.pct32(max(0, ln['value'] + n), ln['of']), LINE_LABELS[line])
+    # extras: the pickups as the game counts them on numcollected.collectibles (PICKUPS); Ahol has no counter
+    picked = {}
+    if 'extras' in cats:
+        picked = {'doubloons': _newly(tabs, edits, 'I', GOLD_DOUBLOONS), 'meteorites': _newly(tabs, edits, 'I', METEORITES)}
+        next(x for x in log if x.get('what') == 'extras').update(ahol=_newly(tabs, edits, 'U', AHOL), **picked)
+    n_coll = marked.get('cards', 0) + marked.get('watches', 0) + marked.get('magazinestyles', 0) + sum(picked.values()) \
+        - unmarked['collectibles']
     if n_coll:
         cur = st.value(NC, 'collectibles')
         if cur is None:
             raise fl.FeatureError('layout_changed')
-        st.set(NC, 'collectibles', cur + n_coll, 'numcollected.collectibles')
+        st.set(NC, 'collectibles', max(0, cur + n_coll), 'numcollected.collectibles')
     if marked.get('cards'):
         cur = st.value(NC, 'collectiblecards')
         if cur is None:
@@ -667,7 +1144,8 @@ def apply(b, choice=None):
             st.set(TP, 'soldsportscards', fl.pct32(15, 15), 'Collectible card sets, part of 100% completion')
         else:
             log.append({'what': 'card_set_percent_unchanged', 'cardsStillUnfound': len(left)})
-        log.append({'what': 'card_items_not_added', 'cards': marked['cards']})
+        if not give:
+            log.append({'what': 'card_items_not_added', 'cards': marked['cards']})
     if 'cards' in cats and not marked.get('cards') and _all_found(tabs, edits, 'I', CARDS):
         st.set(TP, 'soldsportscards', fl.pct32(15, 15), 'Collectible card sets, part of 100% completion')     # all found already
     if marked.get('watches'):
@@ -686,8 +1164,8 @@ def apply(b, choice=None):
             put(TP, checklist.BY_KEY[line]['qual'], 100.0, 'WAiNK and underwater, part of 100% completion')
     unnamed = _unnamed_unique(tabs)
     if 'unidentified' in cats and _all_found(tabs, edits, 'U', unnamed):
-        # the magazines, books and comics and the styles that no key names are among the 112: with the named ones all
-        # found, both lines are complete
+        # the magazines, books and comics and the styles that no key names are among the unnamed keys: with the named
+        # ones all found, both lines are complete
         if _all_found(tabs, edits, 'U', list(MAGAZINES.values()) + list(MAGAZINE_UNNAMED.values()) + list(BOOKSWAPS.values())):
             put(TP, 'booksandmagazines', 100.0, LINE_LABELS['magazines'])
         if _all_found(tabs, edits, 'U', list(WATCHES.values()) + list(MAGSTYLES.values())):
@@ -708,7 +1186,17 @@ def apply(b, choice=None):
     if checklist.refresh_overall(st) is None:
         raise fl.FeatureError('layout_changed')
     txt, slog = st.apply()
-    if not edits and not slog:
-        return b, []
-    s.set_text(fl.STATS, txt)
-    return s.build(), log + slog
+    if edits or slog:
+        s.set_text(fl.STATS, txt)
+        out, log = s.build(), log + slog
+    else:
+        out, log = b, []
+    # the Ahol map category follows the table after the edit, also when no piece was new
+    if 'extras' in cats and _all_found(tabs, edits, 'U', AHOL) \
+            and discovery.writable_collectible(discovery.collectible_state(out, AHOL_MAP), AHOL_MAP):
+        out, mlog = discovery.complete_collectible(out, [AHOL_MAP])
+        log += mlog
+    if give:                                     # CARD ITEMS: last, on the save as written above
+        out, glog = _give_cards(out, tabs, edits, who)
+        log += glog
+    return out, log
