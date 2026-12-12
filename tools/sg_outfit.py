@@ -24,6 +24,7 @@ def main():
     ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--who', required=True, choices=('jason', 'lucia'))
     ap.add_argument('--slot', required=True); ap.add_argument('--kits', required=True)
     ap.add_argument('--story', action='store_true', help='accepter un objet d\'histoire pas encore obtenu (demande explicite)')
+    ap.add_argument('--label', default='cbe62f7c', help='nom affiche par le jeu (cbe62f7c = Outfit N, e9816d77 = The Cartel Heist)')
     a = ap.parse_args()
     src, dst = (ORIG / a.src).resolve(), (ORIG / a.dst).resolve()
     if dst.exists():
@@ -39,7 +40,7 @@ def main():
     bad = [x['item'] for x, r in zip(ids, items.classify(b, {'add': ids})[1]) if r == 'add'] if ids else []
     if bad and not a.story:
         raise SystemExit('objet d\'histoire pas encore obtenu : %s' % ', '.join(bad))
-    nb, _ = savedit.apply(b, {'outfitEditor': {a.who: {'slots': {a.slot: {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True}}}}})
+    nb, _ = savedit.apply(b, {'outfitEditor': {a.who: {'slots': {a.slot: {'kits': kits, 'label': a.label, 'flag': 0, 'allowUnwritten': True}}}}})
     if [[k['id'], k['state']] for k in slot(nb, a.who, a.slot)['kits']] != kits:
         raise SystemExit('tenue relue differente')
     money._load(nb)
