@@ -173,6 +173,19 @@ def command(op, a):
                 raise ValueError('strength 0 to 4')
             extra += ['--lucia-muscle', str(m)]
         return ['sg_apply.py', '{src}', '{dst}', '--parts', ','.join(parts)] + extra, 'Save Garage max: %s' % ', '.join(parts)
+    if op == 'all_cosmetics':      # 12/12 : tout le catalogue cosmetique de Save Garage (tools/all_cosmetics.py)
+        return ['all_cosmetics.py', '{src}', '{dst}', '--items'] + (['--story'] if a.get('story') else []) + (['--shops'] if a.get('shops') else []), \
+            'Every cosmetic item' + (', story items' if a.get('story') else '') + (', hair, make-up, nails and tattoos' if a.get('shops') else '')
+    if op == 'sg_look':            # 12/12 : costume ou masque d'un autre perso dans une tenue sauvegardee
+        who = a['who']
+        if who not in ('jason', 'lucia'):
+            raise ValueError('bad character')
+        if a.get('fill'):
+            return ['all_cosmetics.py', '{src}', '{dst}', '--fill', who], '%s: costumes in every free outfit slot' % who.capitalize()
+        if not re.fullmatch(r'[a-z-]{4,40}', a.get('look', '')):
+            raise ValueError('bad look')
+        return ['all_cosmetics.py', '{src}', '{dst}', '--looks', '%s:%s:%s' % (who, a['look'], _hex(a['target']))], \
+            'Outfit %s -> %s (%s)' % (a.get('title', a['look']), a['target'], who)
     if op == 'wardrobe_all':
         who = [w for w in a.get('who', ['lucia', 'jason']) if w in ('lucia', 'jason')]
         if not who:

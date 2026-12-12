@@ -1,0 +1,593 @@
+[
+ {
+  "id": "j-co-mascot-orange",
+  "who": "jason",
+  "title": "Orange mascot",
+  "costume": true,
+  "items": [
+   "408405aa",
+   "31e1a092",
+   "37d14207",
+   "7fe398da",
+   "c69879c5"
+  ]
+ },
+ {
+  "id": "j-co-mascot-cat",
+  "who": "jason",
+  "title": "Pink cat mascot",
+  "costume": true,
+  "items": [
+   "6515cecd",
+   "23a0040f",
+   "8c896b7a",
+   "918a3c27",
+   "f253ef95"
+  ]
+ },
+ {
+  "id": "j-co-mascot-eagle",
+  "who": "jason",
+  "title": "Eagle mascot",
+  "costume": true,
+  "items": [
+   "6df7e091",
+   "ecd49679",
+   "37d14207",
+   "764295ab"
+  ]
+ },
+ {
+  "id": "j-co-bunny",
+  "who": "jason",
+  "title": "Bunny onesie",
+  "costume": true,
+  "items": [
+   "ae55c064",
+   "04912531",
+   "5424b945",
+   "07e75ff4"
+  ]
+ },
+ {
+  "id": "j-co-werewolf",
+  "who": "jason",
+  "title": "Werewolf",
+  "costume": true,
+  "items": [
+   "b93f835c",
+   "bc12dbd9",
+   "5424b945",
+   "dab21d5b",
+   "7dcfb6c3",
+   "c906e1c8"
+  ]
+ },
+ {
+  "id": "j-co-reindeer",
+  "who": "jason",
+  "title": "Reindeer onesie",
+  "costume": true,
+  "items": [
+   "83350801",
+   "5275975e",
+   "6d5688a9",
+   "a839d1ac"
+  ]
+ },
+ {
+  "id": "j-co-merman",
+  "who": "jason",
+  "title": "Merman",
+  "costume": true,
+  "items": [
+   "8a8f4553",
+   "13275913"
+  ]
+ },
+ {
+  "id": "j-co-firefighter",
+  "who": "jason",
+  "title": "Firefighter",
+  "costume": true,
+  "items": [
+   "5622698a",
+   "dc93521c",
+   "fd2bb3ed",
+   "c906e1c8"
+  ]
+ },
+ {
+  "id": "j-co-pilot",
+  "who": "jason",
+  "title": "Pilot",
+  "costume": true,
+  "items": [
+   "f2b22559",
+   "585bd111",
+   "c906e1c8"
+  ]
+ },
+ {
+  "id": "j-co-doctor",
+  "who": "jason",
+  "title": "Doctor",
+  "costume": true,
+  "items": [
+   "65af7810",
+   "f70c339b",
+   "32d06f51",
+   "abfc95ad",
+   "a5897208"
+  ]
+ },
+ {
+  "id": "j-co-demon",
+  "who": "jason",
+  "title": "Demon",
+  "costume": true,
+  "items": [
+   "566c6919",
+   "9851d678",
+   "dab21d5b",
+   "7dcfb6c3",
+   "c906e1c8"
+  ]
+ },
+ {
+  "id": "l-co-bunny",
+  "who": "lucia",
+  "title": "Bunny onesie",
+  "costume": true,
+  "items": [
+   "ad37e894",
+   "7f442986"
+  ]
+ },
+ {
+  "id": "l-co-party-animal",
+  "who": "lucia",
+  "title": "Party animal",
+  "costume": true,
+  "items": [
+   "ad37e894",
+   "33c11108"
+  ]
+ },
+ {
+  "id": "l-co-onesie-shades",
+  "who": "lucia",
+  "title": "Onesie and fun shades",
+  "costume": true,
+  "items": [
+   "ad37e894",
+   "90335981"
+  ]
+ },
+ {
+  "id": "l-co-bunny-girl",
+  "who": "lucia",
+  "title": "Masquerade bunny",
+  "costume": true,
+  "items": [
+   "6e835cda",
+   "5d61ba5b",
+   "fa01d66f",
+   "7f442986"
+  ]
+ },
+ {
+  "id": "l-co-devil",
+  "who": "lucia",
+  "title": "Little devil",
+  "costume": true,
+  "items": [
+   "356158ca",
+   "7d8094c9",
+   "572496a3",
+   "759d771d",
+   "b44fbbd1"
+  ]
+ },
+ {
+  "id": "l-co-maid",
+  "who": "lucia",
+  "title": "Maid",
+  "costume": true,
+  "items": [
+   "38a6b07a",
+   "5d61ba5b",
+   "fa01d66f"
+  ]
+ },
+ {
+  "id": "l-co-firefighter",
+  "who": "lucia",
+  "title": "Firefighter",
+  "costume": true,
+  "items": [
+   "80c79f84",
+   "2e37a72a",
+   "c0ef1b4e",
+   "572496a3"
+  ]
+ },
+ {
+  "id": "l-co-doctor",
+  "who": "lucia",
+  "title": "Doctor",
+  "costume": true,
+  "items": [
+   "8d087f6a",
+   "44e14540",
+   "375af2f1",
+   "760b7e9d",
+   "4746ac23"
+  ]
+ },
+ {
+  "id": "l-md-anime",
+  "who": "lucia",
+  "title": "Black bodysuit and doll mask",
+  "costume": false,
+  "items": [
+   "f6d46238",
+   "f4f941c2",
+   "51a1206f",
+   "7b4ab8f2"
+  ]
+ },
+ {
+  "id": "l-md-anime-gloves",
+  "who": "lucia",
+  "title": "Black unitard, black gloves",
+  "costume": false,
+  "items": [
+   "60740e83",
+   "e91b96f1",
+   "572496a3",
+   "295fd6ea"
+  ]
+ },
+ {
+  "id": "l-md-rider-mask",
+  "who": "lucia",
+  "title": "Masked rider",
+  "costume": false,
+  "items": [
+   "71f2afc0",
+   "c3705dc9",
+   "f6b9ab99",
+   "f4f941c2",
+   "ee156d7e",
+   "44f79a15"
+  ]
+ },
+ {
+  "id": "l-md-cartel-blackout",
+  "who": "lucia",
+  "title": "Cartel blackout",
+  "costume": false,
+  "items": [
+   "c3705dc9",
+   "c92ee3d2",
+   "17a43eea",
+   "8d50e3b0",
+   "796bab68",
+   "aa9decef",
+   "4c8626cc",
+   "a2a8f72c",
+   "2a7b538b",
+   "e3f0b72f",
+   "46c38801",
+   "e2473ae8"
+  ]
+ },
+ {
+  "id": "l-md-bird-ski",
+  "who": "lucia",
+  "title": "Black ops",
+  "costume": false,
+  "items": [
+   "a10f972c",
+   "86094201",
+   "07bac6e5",
+   "aa9decef",
+   "b9691420",
+   "a6e45ac6",
+   "572496a3",
+   "5071bd4a",
+   "dd9cf41b",
+   "44f79a15"
+  ]
+ },
+ {
+  "id": "l-md-wetsuit-ops",
+  "who": "lucia",
+  "title": "Night diver",
+  "costume": false,
+  "items": [
+   "f6d46238",
+   "e2473ae8",
+   "572496a3",
+   "51a1206f"
+  ]
+ },
+ {
+  "id": "l-md-police-hockey",
+  "who": "lucia",
+  "title": "Hockey mask cop",
+  "costume": false,
+  "items": [
+   "c3705dc9",
+   "e91b96f1",
+   "ccffceef",
+   "e5783f10",
+   "4336720c",
+   "a7f9a1af",
+   "0ce3804e",
+   "a90dd138",
+   "b66db61e",
+   "46c38801",
+   "99aad10d"
+  ]
+ },
+ {
+  "id": "l-md-prologue-beanie",
+  "who": "lucia",
+  "title": "Hood up, beanie on",
+  "costume": false,
+  "items": [
+   "1e295c7a",
+   "afbc682d",
+   "aa4393dc",
+   "82677fe6",
+   "f3566a4d",
+   "eaba8bc0",
+   "2a47de63",
+   "6091bfd3"
+  ]
+ },
+ {
+  "id": "l-md-pyjama-cop",
+  "who": "lucia",
+  "title": "Pyjama cop",
+  "costume": false,
+  "items": [
+   "6539db49",
+   "4f4a1246",
+   "eb09bc87",
+   "12510f45",
+   "0db60faf",
+   "ccffceef",
+   "e91b96f1"
+  ]
+ },
+ {
+  "id": "l-md-moto-respirator",
+  "who": "lucia",
+  "title": "Biker with a respirator",
+  "costume": false,
+  "items": [
+   "431ebb22",
+   "78b5145f",
+   "315c9c28",
+   "2dfa5776",
+   "572496a3",
+   "51a1206f"
+  ]
+ },
+ {
+  "id": "l-md-all-black",
+  "who": "lucia",
+  "title": "All-black tryhard",
+  "costume": false,
+  "items": [
+   "ec27a5ec",
+   "8f23675e",
+   "f4f941c2",
+   "51a1206f",
+   "44f79a15"
+  ]
+ },
+ {
+  "id": "l-md-wires",
+  "who": "lucia",
+  "title": "Wired mask, leather",
+  "costume": false,
+  "items": [
+   "c781ea51",
+   "ec90aa99",
+   "7d8094c9",
+   "315c9c28",
+   "572496a3",
+   "51a1206f"
+  ]
+ },
+ {
+  "id": "j-md-stealth",
+  "who": "jason",
+  "title": "Black tactical stealth",
+  "costume": false,
+  "items": [
+   "f8511dd0",
+   "7dcfb6c3",
+   "c906e1c8",
+   "7b3dc03d",
+   "6fa0a94b"
+  ]
+ },
+ {
+  "id": "j-md-bodysuit",
+  "who": "jason",
+  "title": "Black bodysuit and ski mask",
+  "costume": false,
+  "items": [
+   "40845b23",
+   "be0ca13f",
+   "c906e1c8",
+   "e05b6c78"
+  ]
+ },
+ {
+  "id": "j-md-moto-respirator",
+  "who": "jason",
+  "title": "Biker with a respirator",
+  "costume": false,
+  "items": [
+   "79485834",
+   "0703d646",
+   "89cf7151",
+   "7dcfb6c3",
+   "c906e1c8",
+   "be0ca13f"
+  ]
+ },
+ {
+  "id": "j-md-soldier-ski",
+  "who": "jason",
+  "title": "Masked soldier",
+  "costume": false,
+  "items": [
+   "a0fb660a",
+   "984fa1ba",
+   "09561c2f",
+   "5eeafd66",
+   "0516a00e",
+   "c59565e5",
+   "fbe54587",
+   "12ca5d27",
+   "01258dab",
+   "4117ed34",
+   "e3305e00",
+   "098e4f2d",
+   "b83b6662",
+   "01a3201b",
+   "b03c9257",
+   "9405db29",
+   "3d44b98b",
+   "d1ddd802",
+   "cc274b6c",
+   "e05b6c78"
+  ]
+ },
+ {
+  "id": "j-md-hood-cap-ski",
+  "who": "jason",
+  "title": "Hood, cap and ski mask",
+  "costume": false,
+  "items": [
+   "5d17c2fa",
+   "b5de0ed8",
+   "501d15e6",
+   "4e9d3f8e",
+   "6de3646c",
+   "e05b6c78"
+  ]
+ },
+ {
+  "id": "j-md-police-spikes",
+  "who": "jason",
+  "title": "Hockey mask cop",
+  "costume": false,
+  "items": [
+   "8580b9d6",
+   "01f714f7",
+   "0ee1c578",
+   "6ae6ac93",
+   "24844eac",
+   "41096158",
+   "b9cc5f2c",
+   "5399c690",
+   "de846765",
+   "dd1de611",
+   "3023c5cd",
+   "dfef7e78",
+   "3223f0b7",
+   "2a46224c",
+   "44977cef",
+   "ac6b0b9b",
+   "88c33563"
+  ]
+ },
+ {
+  "id": "j-md-bird-surgical",
+  "who": "jason",
+  "title": "Black ops",
+  "costume": false,
+  "items": [
+   "8580b9d6",
+   "89174c8c",
+   "b0d52151",
+   "94cb20e2",
+   "997b6a37",
+   "a66d06e4",
+   "9e2ff786",
+   "1b7ebd54",
+   "3023c5cd",
+   "975df912",
+   "960ac1f8",
+   "6fa0a94b"
+  ]
+ },
+ {
+  "id": "j-md-savage-hockey",
+  "who": "jason",
+  "title": "Masked commando",
+  "costume": false,
+  "items": [
+   "8580b9d6",
+   "404d9e19",
+   "89174c8c",
+   "82c4094b",
+   "54c397b0",
+   "b0d52151",
+   "a66d06e4",
+   "960ac1f8",
+   "6b6e1203",
+   "975df912",
+   "a4e1df9b"
+  ]
+ },
+ {
+  "id": "j-md-riot-hero",
+  "who": "jason",
+  "title": "Riot hero",
+  "costume": false,
+  "items": [
+   "c3cfb786",
+   "fffc9516",
+   "f6343f87",
+   "e49462f2",
+   "03b49e0f",
+   "bdfb6b05",
+   "fc317d49"
+  ]
+ },
+ {
+  "id": "j-md-tucked-tee",
+  "who": "jason",
+  "title": "Tucked tee, gloves and mask",
+  "costume": false,
+  "items": [
+   "fbb41b17",
+   "7dcfb6c3",
+   "c906e1c8",
+   "be0ca13f",
+   "6fa0a94b",
+   "aa0360d4"
+  ]
+ },
+ {
+  "id": "j-md-all-black",
+  "who": "jason",
+  "title": "All-black tryhard",
+  "costume": false,
+  "items": [
+   "dab21d5b",
+   "7dcfb6c3",
+   "c906e1c8",
+   "88c33563"
+  ]
+ }
+]

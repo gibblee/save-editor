@@ -306,7 +306,10 @@
     const o = pk.find(x => x.slot === S.xoPack[who]) || pk[0]; if (!o) return '';
     return `<div class="lk">${look3d(who, o.items.map(i => i.hex))}<div class="lk-pieces" aria-label="Pieces of ${esc(o.title)}">${o.items.map(i => `<div class="lk-p">${thumb(who, i.hex)}<div><b>${esc(i.title)}</b><small>${esc(i.name || i.hex)}</small></div></div>`).join('')}</div></div>`;
   }
-  const packOptions = (who, pk) => pk.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('');
+  const packOptions = (who, pk) => [[undefined, 'Xeno pack'], ['costume', 'Costumes and masks (not tested on PS5)'], ['look', 'Masked and tryhard looks']].map(([g, t]) => { const l = pk.filter(o => o.sg === g);
+    return l.length ? `<optgroup label="${t}">${l.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const fillBtn = (who, tg) => { const n = tg.filter(t => t.empty).length;
+    return `<div class="row"><span class="row-title">Fill every free slot<div class="row-sub">${n ? n + ' free: one costume in each, your own outfits stay' : 'No free slot: every outfit is kept'}</div></span><span></span>${btn('Fill with costumes','sgfill','small',`data-who="${who}"`, !n)}</div>`; };
   // 12/12 : possedes + jamais possedes du catalogue du jeu = total de vetements qui existent pour ce perso
   const clothesTotal = c => c.wardrobe.length + (c.gameCatalog || []).filter(i => i.state === 'new').length;
   const clothesOf = c => `${fmt(c.wardrobe.length)} of ${fmt(clothesTotal(c))} clothes`;
@@ -468,15 +471,21 @@
       <label class="optrow"><input type="checkbox" id="sg-early"><span><b>Cheats usable before the end of the story</b><div class="row-sub">For a save that hasn’t finished the story</div></span></label>
       <div class="row"><span class="row-title">Lucia’s strength<div class="row-sub">Character and world sets it; 4 is the most</div></span><select class="input" id="sg-lmuscle" aria-label="Lucia strength">${[4,3,2,1,0].map(v => `<option value="${v}">${v}</option>`).join('')}</select><span></span></div>
       <div class="toolbar" style="margin-top:16px;justify-content:flex-end">${btn('Apply to the copy','sgmax','primary')}</div></div>`;
+    const left = chars().reduce((n, c) => n + (c.gameCatalog || []).length, 0);
+    const cosmo = `<div class="panel"><div class="panel-head"><h2>Every cosmetic item</h2><span class="tag ok">wardrobe method tested on PS5</span></div>
+      <p class="sub">Every garment, mask, piercing and phone case the game has for Lucia and Jason, hidden ones included. ${left ? fmt(left) + ' clothes missing or hidden in this save' : 'No clothes missing in this save'}</p>
+      <label class="optrow"><input type="checkbox" id="co-story"><span><b>Story items too</b><div class="row-sub">Only once the story is finished: owning them early can block a mission (Thrillbillies, Credit Check, Bird in the Hand)</div></span></label>
+      <label class="optrow"><input type="checkbox" id="co-shops"><span><b>Hair, make-up, nails, grillz and tattoos too</b><div class="row-sub">Stops the barber, salon and tattoo shops from working. They sell all of it anyway</div></span></label>
+      <div class="toolbar" style="margin-top:16px;justify-content:flex-end">${btn('Add everything','cosmo','small primary')}</div></div>`;
     const wall = `<div class="panel"><div class="panel-head"><h2>Unlock all clothing</h2><span class="tag ok">wardrobe method tested on PS5</span></div>
       <p class="sub">Every piece seen in real players’ wardrobes (288 saves): about 1,300 for Lucia and 1,000 for Jason, mission items included</p>
       <div class="toolbar" style="margin-top:16px;justify-content:flex-end">${btn('Lucia','wall','small',`data-who="lucia"`)}${btn('Jason','wall','small',`data-who="jason"`)}${btn('Both','wall','small primary',`data-who="lucia,jason"`)}</div></div>`;
     const who = S.char === 0 ? 'lucia' : 'jason', pk = m.pack[who] || [], tg = m.targets[who] || [];
     const out = `<div class="panel"><div class="panel-head"><h2>Modded outfits</h2>${charSeg()}</div>
-      <p class="sub" style="margin-bottom:12px">Xeno pack, confirmed on PS5 by them. Written into a free saved-outfit slot or an “Outfit N” slot, never over your own outfits</p>
+      <p class="sub" style="margin-bottom:12px">Xeno pack (confirmed on PS5 by them), costumes, masks and Save Garage looks. Written into a free outfit slot or over an outfit already modded, never over your own. If a mask comes off, put the outfit in your car trunk and wear it from there</p>
       ${tg.length ? `<div class="row"><span class="row-title">Outfit</span><select class="input" id="xo-pack" aria-label="Pack outfit">${packOptions(who, pk)}</select><span></span></div>${packPreview(who, pk)}
-      <div class="row"><span class="row-title">Into</span><select class="input" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write','xeno','small primary')}</div>`
-      : '<p class="note">No free or “Outfit N” slot for this character</p>'}</div>`;
+      <div class="row"><span class="row-title">Into</span><select class="input" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write','xeno','small primary')}</div>${fillBtn(who, tg)}`
+      : '<p class="note">No free slot: every outfit is one of yours. Delete one in game to make room</p>'}</div>`;
     const opts = m.presets.filter(p => !p.owned).map(p => `<option value="${esc(p.name)}">${esc(p.name)}${p.cat ? ' · ' + esc(p.cat) : ''}${p.tested ? ' · tested on PS5' : ''}</option>`).join('');
     const owned = (S.data.vehicles || []).map(v => `<div class="bay"><div class="bay-top"><div><div class="bay-name">${esc(v.title)}</div><div class="bay-meta">${esc(v.state)}${v.provenance ? ' · ' + esc(v.provenance) : ''}</div></div>${plate(v.plate, true)}</div></div>`).join('');
     const free = m.garages.map(g => g.state !== 'free' ? '' : `<div class="bay free"><div class="bay-top"><div><div class="bay-name">Empty garage</div><div class="bay-meta">${esc(g.id)}${g.native ? ' · native: ' + esc(g.native) : ''}</div></div>${plate('', true)}</div>
@@ -492,7 +501,7 @@
       <label class="optrow"><input type="checkbox" id="ws-keep"><span><b>Keep the cars</b><div class="row-sub">Otherwise every vehicle with a record is removed</div></span></label>
       <div class="toolbar" style="margin-top:12px">${btn('Make it the worst save', 'worst', 'primary')}</div></div>`;
     return hero('Mega save · ' + (curSlot()?.subtitle || ''), 'The best save in Leonida', 'Completion, cheats, guns, clothes, cars and modded outfits, applied to a copy, then checked before sending') +
-      `<div class="mega-grid"><div>${sg}</div><div class="stack">${wall}${out}</div></div>` + gar + worst;
+      `<div class="mega-grid"><div>${sg}</div><div class="stack">${cosmo}${out}${wall}</div></div>` + gar + worst;
   }
   function viewHex() {
     const h = S.hex;
@@ -746,17 +755,17 @@
   function xenoPanel() {
     const m = S.data?.mega; if (!m) return '';
     const who = S.char === 0 ? 'lucia' : 'jason', pk = m.pack[who] || [], tg = m.targets[who] || [];
-    return `<div class="box pad"><p class="sub" style="margin-bottom:12px">Xeno pack, confirmed on PS5 by them. Written into a free saved-outfit slot or an “Outfit N” slot, never over your own outfits</p>
+    return `<div class="box pad"><p class="sub" style="margin-bottom:12px">Xeno pack (confirmed on PS5 by them), costumes, masks and Save Garage looks. Written into a free outfit slot or over an outfit already modded, never over your own. If a mask comes off, put the outfit in your car trunk and wear it from there</p>
       ${tg.length ? `<div class="mod" style="padding:8px 0"><span class="n">Outfit</span><select class="vinput" id="xo-pack" aria-label="Pack outfit">${packOptions(who, pk)}</select><span></span></div>${packPreview(who, pk)}
-      <div class="mod" style="padding:8px 0"><span class="n">Into</span><select class="vinput" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write', 'xeno', 'small primary')}</div>`
-      : '<p class="note">No free or “Outfit N” slot for this character</p>'}</div>`;
+      <div class="mod" style="padding:8px 0"><span class="n">Into</span><select class="vinput" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write', 'xeno', 'small primary')}</div>${fillBtn(who, tg)}`
+      : '<p class="note">No free slot: every outfit is one of yours. Delete one in game to make room</p>'}</div>`;
   }
   function viewOutfitsPage() {
     const c = ch(); if (!c) return loadingView();
     const seg = `<div class="filters" role="group" aria-label="Outfits view">${OVIEWS.map(([k, t]) => `<button type="button" class="fchip" data-a="oview" data-k="${k}" aria-pressed="${S.oview === k}">${esc(t)}</button>`).join('')}</div>`;
     let body;
     if (S.oview === 'saved') body = viewOutfits();
-    else if (S.oview === 'xeno') body = head(c.name + '’s modded outfits', 'Outfits from the Xeno pack') + xenoPanel();
+    else if (S.oview === 'xeno') body = head(c.name + '’s modded outfits', 'Costumes, masks and modded outfits') + xenoPanel();
     else { S.view = S.oview; body = viewWardrobe(); }
     return body.replace('</header>', '</header>' + seg);
   }
@@ -1076,6 +1085,8 @@
       if (!parts.length) { toast('Pick at least one part'); return; }
       void apply('sg_max', {parts, cheatsEarly: !!document.getElementById('sg-early')?.checked, luciaMuscle: Number(val('sg-lmuscle'))}, 'Save Garage: applying'); return;
     }
+    if (a === 'cosmo') { void apply('all_cosmetics', {story:!!document.getElementById('co-story')?.checked, shops:!!document.getElementById('co-shops')?.checked}, 'Adding every cosmetic item'); return; }
+    if (a === 'sgfill') { void apply('sg_look', {who:t.dataset.who, fill:true}, 'Writing the costumes'); return; }
     if (a === 'wall') { void apply('wardrobe_all', {who:t.dataset.who.split(',')}, 'Unlocking all clothing'); return; }
     if (a === 'vehadd') {
       const g = t.dataset.g, p = String(val('vp-' + g) || '').toUpperCase().trim();
@@ -1091,6 +1102,8 @@
     }
     if (a === 'xeno') {
       const who = S.char === 0 ? 'lucia' : 'jason', o = (S.data.mega.pack[who] || []).find(x => x.slot === val('xo-pack'));
+      if (!o) return;
+      if (o.sg) { void apply('sg_look', {who, look:o.slot.slice(3), target:val('xo-target'), title:o.title}, 'Writing the outfit'); return; }
       void apply('xeno_outfit', {char:who, pack:o.slot, target:val('xo-target'), title:o.title}, 'Writing the outfit'); return;
     }
     if (a === 'vehpart') { if (!val(t.dataset.sel)) { toast('Pick the new part first'); return; } void apply('vehpart', {model:t.dataset.model, from:t.dataset.from, to:val(t.dataset.sel)}, 'Changing a part'); return; }

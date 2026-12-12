@@ -736,12 +736,18 @@ def build(path, sfo=None):
             pack[who] = [{'slot': o['slot'], 'label': o['name_label'], 'title': XO.label(o, i), 'naked': o['naked'], 'n': len(o['items']),
                           'items': [{k: d[k] for k in ('hex', 'title', 'name')} for d in (describe(hid(it), nm) for it in o['items'])]}
                          for i, o in enumerate(XO.pack_outfits(who))]
+            # 12/12 : looks et costumes de Save Garage (tools/all_cosmetics.py --dump), ecrits par l'op sg_look
+            looks = DB / 'sg_looks.json'
+            for o in json.loads(looks.read_text(encoding='utf-8')) if looks.is_file() else []:
+                if o['who'] == who:
+                    pack[who].append({'slot': 'sg:' + o['id'], 'label': '', 'title': o['title'], 'naked': False, 'n': len(o['items']), 'sg': 'costume' if o['costume'] else 'look',
+                                      'items': [{k: d[k] for k in ('hex', 'title', 'name')} for d in (describe(int(h, 16), nm) for h in o['items'])]})
             cobj = next((x for x in pso if x.get('$key') == c['key']), {})
             saved = next((v for v in cobj.values() if isinstance(v, list) and v and isinstance(v[0], dict) and JE.OUTFIT_PARTS in v[0]), [])
             targets[who] = [{'key': o['$key'], 'num': o.get('$0xd690d968'), 'empty': not o.get(JE.OUTFIT_PARTS) and not u32(o.get('$0xce95106e')),
                              'title': XO.NAMES.get('0x%08x' % u32(o.get('$0xce95106e')), '')}
-                            for o in saved if o['$key'].lower() in XO.SAVED_SLOTS and (u32(o.get('$0xce95106e')) == XO.PLACEHOLDER or u32(o.get('$0xce95106e')) in known
-                                                                                      or (not o.get(JE.OUTFIT_PARTS) and not u32(o.get('$0xce95106e'))))]
+                            for o in saved if o['$key'].lower() in XO.SAVED_SLOTS and ((u32(o.get('$0xce95106e')) in known and u32(o.get('$0xce95106e')) != XO.PLACEHOLDER)     # « Outfit N » rempli = tenue du joueur, jamais propose
+                                                                                      or (o['$key'].lower() != '0xa1205245' and not o.get(JE.OUTFIT_PARTS) and not u32(o.get('$0xce95106e'))))]     # a1205245 : jamais liste par le jeu
         return {'garages': garages, 'presets': presets, 'pack': pack, 'targets': targets}
     out['mega'] = guard('mega', mega)
     return out
