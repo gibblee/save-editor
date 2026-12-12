@@ -748,6 +748,7 @@ def build(path, sfo=None):
                              'title': XO.NAMES.get('0x%08x' % u32(o.get('$0xce95106e')), '')}
                             for o in saved if o['$key'].lower() in XO.SAVED_SLOTS and ((u32(o.get('$0xce95106e')) in known and u32(o.get('$0xce95106e')) != XO.PLACEHOLDER)     # « Outfit N » rempli = tenue du joueur, jamais propose
                                                                                       or (o['$key'].lower() != '0xa1205245' and not o.get(JE.OUTFIT_PARTS) and not u32(o.get('$0xce95106e'))))]     # a1205245 : jamais liste par le jeu
-        return {'garages': garages, 'presets': presets, 'pack': pack, 'targets': targets}
+        mk = DB / 'sg_masks.json'               # 13/12 : masques sans objet de garde-robe, pour la roue (tools/mask_wheel.py)
+        return {'garages': garages, 'presets': presets, 'pack': pack, 'targets': targets, 'masks': json.loads(mk.read_text(encoding='utf-8')) if mk.is_file() else {}}
     out['mega'] = guard('mega', mega)
     return out

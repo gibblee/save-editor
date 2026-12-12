@@ -6,7 +6,7 @@
   const S = {ps: null, data: null, dataKey: '', loading: false, tab: 'overview', char: 1, q: '', slotFilter: '', view: 'owned',
              limit: 120, busy: '', toast: '', toastT: 0, deleted: false, consoles: [], searched: false, statQ: '', openSwap: '', offline: false,
              veh: null, gq: '', pend: {}, sg: new Set(), sgEarly: false, sgLm: 4, oview: 'saved', mf: 'all', assets: null,
-             wf: 'all', gf: 'all', pf: 'all', cf: 'all', cset: '', modal: '', thumbs: null, xoPack: {}, look: '', swapTo: ''};
+             wf: 'all', gf: 'all', pf: 'all', cf: 'all', cset: '', modal: '', thumbs: null, xoPack: {}, look: '', swapTo: '', masks: {}};
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
   const PATH = {
@@ -310,7 +310,7 @@
     return l.length ? `<optgroup label="${t}">${l.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
   const fillBtn = (who, tg) => { const n = tg.filter(t => t.empty).length;
     return `<div class="row"><span class="row-title">Fill every free slot<div class="row-sub" style="white-space:normal">${n ? n + ' free: one costume in each, your own outfits stay' : 'No free slot: every outfit is kept'}</div></span><span></span>${btn('Fill with costumes','sgfill','small',`data-who="${who}"`, !n)}</div>
-      <div class="row"><span class="row-title">Keep the special masks<div class="row-sub" style="white-space:normal">The game takes masks off saved outfits. This puts the black surgical, skull and werewolf masks on Jason’s wheel, the skull and bunny masks on Lucia’s: put them on over any outfit. Only the black surgical mask was seen working on a PS5</div></span><span></span>${btn('Put on the wheel','wheel','small')}</div>`; };
+      <div class="row"><span class="row-title">Special masks<div class="row-sub" style="white-space:normal">The game takes masks off saved outfits. Pick up to 3 for the equipment wheel and wear them over any outfit</div></span><span></span><button type="button" class="btn small" data-a="goto" data-page="outfits" data-oview="masks">Choose masks</button></div>`; };
   // 12/12 : possedes + jamais possedes du catalogue du jeu = total de vetements qui existent pour ce perso
   const clothesTotal = c => c.wardrobe.length + (c.gameCatalog || []).filter(i => i.state === 'new').length;
   const clothesOf = c => `${fmt(c.wardrobe.length)} of ${fmt(clothesTotal(c))} clothes`;
@@ -750,7 +750,7 @@
       <h2 class="sec">Gang sites</h2><p class="sec">${g.filter(x => x.robbed).length} / ${g.length} robbed</p><div class="lst">${g.map(x => `<div class="li">${ibox('flag', 't-red')}<div><div class="t">${esc(x.place)}</div><div class="d">${esc(x.gang)}</div></div><span class="badge ${x.robbed ? 'ok' : 'test'}">${x.robbed ? 'Robbed' : 'To do'}</span><span></span></div>`).join('')}</div>`;
   }
 
-  const OVIEWS = [['saved', 'Saved outfits'], ['owned', 'Wardrobe'], ['add', 'To restore'], ['game', 'Game catalog'], ['xeno', 'Modded outfits']];
+  const OVIEWS = [['saved', 'Saved outfits'], ['owned', 'Wardrobe'], ['add', 'To restore'], ['game', 'Game catalog'], ['xeno', 'Modded outfits'], ['masks', 'Special masks']];
   function xenoPanel() {
     const m = S.data?.mega; if (!m) return '';
     const who = S.char === 0 ? 'lucia' : 'jason', pk = m.pack[who] || [], tg = m.targets[who] || [];
@@ -759,12 +759,24 @@
       <div class="mod" style="padding:8px 0"><span class="n">Into</span><select class="vinput" id="xo-target" aria-label="Target slot">${tg.map(t => `<option value="${esc(t.key)}">${t.empty ? 'Free slot (new outfit)' : t.title ? esc(t.title) + ' (already modded)' : 'Outfit ' + ((t.num ?? 0) + 1)} · ${esc(t.key)}</option>`).join('')}</select>${btn('Write', 'xeno', 'small primary')}</div>${fillBtn(who, tg)}`
       : '<p class="note">No free slot: every outfit is one of yours. Delete one in game to make room</p>'}</div>`;
   }
+  // 13/12 : masques qui ne sont pas des objets, 3 au plus sur la roue d'equipement de chaque perso (mask_wheel.py)
+  const MASKS0 = {jason:['6fa0a94b','c0de3d00','b93f835c'], lucia:['796bab68','7f442986']};
+  const masksOf = who => S.masks[who] || (S.masks[who] = [...MASKS0[who]]);
+  function viewMasks(c) {
+    const who = whoOf(c), all = S.data?.mega?.masks?.[who] || [], on = masksOf(who), q = S.q.trim().toLowerCase();
+    const list = all.filter(m => !q || (m.title + ' ' + m.model + ' ' + m.hex).toLowerCase().includes(q));
+    return head(c.name + '’s special masks', 'Masks the wardrobe can’t list. Put up to 3 on the equipment wheel, then wear them over any outfit. They take the place of the masks on the wheel now: your own stay in the wardrobe', charSeg()) +
+      `<div class="toolbar" style="margin-bottom:12px"><label class="sr" for="q">Search</label><input class="input" id="q" placeholder="Search" value="${esc(S.q)}" style="width:240px"><span class="muted">${on.length} of 3 picked</span>${btn('Put on the wheel', 'wheel', 'small primary', `data-who="${who}"`, !on.length)}</div>
+      <p class="note" style="margin-bottom:12px">Only the black surgical mask was seen working this way on a PS5</p>
+      <div class="swg" style="max-height:none" role="group" aria-label="Masks">${list.map(m => `<button type="button" data-a="mpick" data-who="${who}" data-k="${m.hex}" aria-pressed="${on.includes(m.hex)}">${thumb(who, m.hex)}<span>${esc(m.title)}</span></button>`).join('') || '<p class="empty">No mask found</p>'}</div>`;
+  }
   function viewOutfitsPage() {
     const c = ch(); if (!c) return loadingView();
     const seg = `<div class="filters" role="group" aria-label="Outfits view">${OVIEWS.map(([k, t]) => `<button type="button" class="fchip" data-a="oview" data-k="${k}" aria-pressed="${S.oview === k}">${esc(t)}</button>`).join('')}</div>`;
     let body;
     if (S.oview === 'saved') body = viewOutfits();
     else if (S.oview === 'xeno') body = head(c.name + '’s modded outfits', 'Costumes, masks and modded outfits') + xenoPanel();
+    else if (S.oview === 'masks') body = viewMasks(c);
     else { S.view = S.oview; body = viewWardrobe(); }
     return body.replace('</header>', '</header>' + seg);
   }
@@ -1086,7 +1098,8 @@
     }
     if (a === 'cosmo') { void apply('all_cosmetics', {story:!!document.getElementById('co-story')?.checked, shops:!!document.getElementById('co-shops')?.checked}, 'Adding every cosmetic item'); return; }
     if (a === 'stall') { void apply('free_stall', {}, 'Taking the stall clothes out'); return; }
-    if (a === 'wheel') { void apply('mask_wheel', {}, 'Putting the masks on the wheel'); return; }
+    if (a === 'wheel') { void apply('mask_wheel', {who:t.dataset.who, ids:masksOf(t.dataset.who)}, 'Putting the masks on the wheel'); return; }
+    if (a === 'mpick') { const l = masksOf(t.dataset.who), k = t.dataset.k, i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else if (l.length < 3) l.push(k); else { toast('3 masks at most: unpick one first'); return; } render(); return; }
     if (a === 'sgfill') { void apply('sg_look', {who:t.dataset.who, fill:true}, 'Writing the costumes'); return; }
     if (a === 'vehadd') {
       const g = t.dataset.g, p = String(val('vp-' + g) || '').toUpperCase().trim();

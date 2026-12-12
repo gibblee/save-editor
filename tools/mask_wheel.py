@@ -3,7 +3,7 @@ Le jeu enleve le masque d'une tenue sauvegardee mise depuis la garde-robe ; celu
 n'importe quelle tenue. Vu sur PS5 par Save Garage pour le masque chirurgical noir de Jason (reste apres sauvegarde et
 rechargement) ; les autres ne sont pas testes. Le jeu cree les 3 places d'un perso d'un bloc, a la fin de la liste (vu
 entre le 02/12 et le 03/12 dans une save) : si elles manquent, l'outil ecrit le meme bloc (pas teste en jeu). Les places vides d'abord, puis les masques ordinaires (ils restent dans la garde-robe).
-Usage : python tools/mask_wheel.py <src> <dst> [--jason 6fa0a94b,cbab7572,b93f835c] [--lucia 796bab68,7f442986]
+Usage : python tools/mask_wheel.py <src> <dst> [--jason 6fa0a94b,c0de3d00,b93f835c] [--lucia 796bab68,7f442986]
 """
 import argparse, json, sys
 from pathlib import Path
@@ -17,8 +17,8 @@ SEC, FACE = 0xe20d2759, 0x04d4c7f4
 INV = {'lucia': 3221225474, 'jason': 3221225475}
 ROOT = ['$0x24d043f2', '$0xe20d2759', '$0x45a134ec', '$0x49c1a68a']
 WHO, CAT, ITEM = '$0x3e226822', '$0x91e5dfe8', '$0x063fa3f2'
-# chirurgical noir, tete de mort (braquage Sinfrontera), loup-garou (le « furry noir » de la tenue 10) ; tete de mort, lapin rouge
-DEFAULT = {'jason': '6fa0a94b,cbab7572,b93f835c', 'lucia': '796bab68,7f442986'}
+# chirurgical noir, cagoule 3 trous noire, loup-garou (le « furry noir » de la tenue 10) ; tete de mort, lapin rouge
+DEFAULT = {'jason': '6fa0a94b,c0de3d00,b93f835c', 'lucia': '796bab68,7f442986'}
 
 
 def main():
@@ -38,6 +38,8 @@ def main():
         idx = [i for i, r in enumerate(rows) if r[WHO] == inv and r[CAT] & 0xffffffff == FACE]
         if not want:
             continue
+        if len(want) > 3:
+            raise SystemExit('3 masques au plus par perso')
         if not idx:
             new += [{WHO: inv, CAT: FACE, ITEM: (x - (1 << 32) if x >> 31 else x)} for x in (want + [0, 0, 0])[:3]]
             print('%s : 3 places creees, %s' % (w, ' '.join('%08x' % x for x in want[:3]))); continue

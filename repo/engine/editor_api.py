@@ -179,7 +179,11 @@ def command(op, a):
     if op == 'free_stall':         # 12/12 : stand du Mud Club (Thrillbillies) : rendre ses vetements a acheter
         return ['all_cosmetics.py', '{src}', '{dst}', '--stall'], 'Mud Club stall clothes taken out'
     if op == 'mask_wheel':         # 13/12 : masques speciaux sur la roue d'equipement (tools/mask_wheel.py)
-        return ['mask_wheel.py', '{src}', '{dst}'], 'Special masks on the equipment wheel'
+        who, ids = a['who'], [_hex(x) for x in a.get('ids', [])]
+        if who not in ('jason', 'lucia') or not 1 <= len(ids) <= 3:
+            raise ValueError('pick 1 to 3 masks')
+        return ['mask_wheel.py', '{src}', '{dst}', '--' + who, ','.join(ids), '--' + ('lucia' if who == 'jason' else 'jason'), ''], \
+            'Masks on %s’s wheel: %d' % (who.capitalize(), len(ids))
     if op == 'body':               # 13/12 : force et poids ensemble (tools/sg_body.py)
         who, args = a['who'], []
         if who not in ('jason', 'lucia'):

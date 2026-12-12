@@ -1,0 +1,811 @@
+{
+ "lucia": [
+  {
+   "hex": "796bab68",
+   "title": "Skull mask (Sinfrontera heist)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "605a72f3",
+   "title": "Diving mask (blue)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "635da1f8",
+   "title": "Diving mask (dark grey)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "c98adb3b",
+   "title": "Diving mask (green)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "adf716f6",
+   "title": "Diving mask (pink)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "bff7e672",
+   "title": "Diving mask (red)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "897b8231",
+   "title": "Diving mask (white)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "29af43ee",
+   "title": "Diving mask (yellow)",
+   "model": "masksdiving_fr1_000"
+  },
+  {
+   "hex": "5e75d4f2",
+   "title": "Diving mask, style 2 (black)",
+   "model": "masksdiving_fr1_002"
+  },
+  {
+   "hex": "040588cb",
+   "title": "Dust mask (costume)",
+   "model": "masksdust_fr1_000"
+  },
+  {
+   "hex": "7f442986",
+   "title": "Bunny masquerade mask (red)",
+   "model": "masksmasquerade_fr1_011"
+  },
+  {
+   "hex": "bbf65c54",
+   "title": "Werewolf mask (shop colour 1)",
+   "model": "masksnovelty_fr1_046"
+  },
+  {
+   "hex": "696fb740",
+   "title": "Werewolf mask (shop colour 2)",
+   "model": "masksnovelty_fr1_046"
+  },
+  {
+   "hex": "585f151f",
+   "title": "Werewolf mask (shop colour 3)",
+   "model": "masksnovelty_fr1_046"
+  },
+  {
+   "hex": "32b227c2",
+   "title": "Creepy Woman Mask (shop colour 1)",
+   "model": "masksnovelty_fr1_047"
+  },
+  {
+   "hex": "2080835f",
+   "title": "Creepy Woman Mask (shop colour 2)",
+   "model": "masksnovelty_fr1_047"
+  },
+  {
+   "hex": "5ebd7fd8",
+   "title": "Creepy Woman Mask (shop colour 3)",
+   "model": "masksnovelty_fr1_047"
+  },
+  {
+   "hex": "d1ce4b4d",
+   "title": "Rabbit mask (shop colour 1)",
+   "model": "masksnovelty_fr1_048"
+  },
+  {
+   "hex": "e708f5c2",
+   "title": "Rabbit mask (shop colour 2)",
+   "model": "masksnovelty_fr1_048"
+  },
+  {
+   "hex": "74629077",
+   "title": "Rabbit mask (shop colour 3)",
+   "model": "masksnovelty_fr1_048"
+  },
+  {
+   "hex": "1304977e",
+   "title": "Monster mask (costume)",
+   "model": "masksnovelty_fr1_050"
+  },
+  {
+   "hex": "739e9f8d",
+   "title": "Cyborg mask (costume)",
+   "model": "masksnovelty_fr1_075"
+  },
+  {
+   "hex": "f402de5f",
+   "title": "Full Respirator, style 0, colour 1 (black)",
+   "model": "masksrespirator_fr1_000"
+  },
+  {
+   "hex": "60ce5f51",
+   "title": "Hockey Mask (shop colour 4)",
+   "model": "maskstactical_fr1_000"
+  },
+  {
+   "hex": "8bbacef2",
+   "title": "Gas mask (shop colour 1)",
+   "model": "maskstactical_fr1_002"
+  },
+  {
+   "hex": "324d2df4",
+   "title": "Armoured skull mask (shop colour 1)",
+   "model": "maskstactical_fr1_003"
+  },
+  {
+   "hex": "d127451a",
+   "title": "Half Respirator (shop colour 3)",
+   "model": "maskstactical_fr1_004"
+  },
+  {
+   "hex": "0876bfe0",
+   "title": "Balaclava, style 0 (pink)",
+   "model": "wrapbalaclava_fr1_000"
+  },
+  {
+   "hex": "fbda2fe9",
+   "title": "Ski mask, 1 hole (blue)",
+   "model": "wrapbalaclava_fr1_000"
+  },
+  {
+   "hex": "f46ca6d9",
+   "title": "Ski mask, 1 hole (dark grey)",
+   "model": "wrapbalaclava_fr1_000"
+  },
+  {
+   "hex": "165f6e1d",
+   "title": "Ski mask, 1 hole (olive)",
+   "model": "wrapbalaclava_fr1_000"
+  },
+  {
+   "hex": "81415503",
+   "title": "Ski mask, 3 holes (green)",
+   "model": "wrapbalaclava_fr1_001"
+  },
+  {
+   "hex": "208fb72a",
+   "title": "Ski mask, 3 holes (white)",
+   "model": "wrapbalaclava_fr1_001"
+  },
+  {
+   "hex": "d0f91787",
+   "title": "Ski mask, model 2 (black)",
+   "model": "wrapbalaclava_fr1_002"
+  },
+  {
+   "hex": "58ca7cb0",
+   "title": "Ski mask, model 2 (pink)",
+   "model": "wrapbalaclava_fr1_002"
+  },
+  {
+   "hex": "ba4d4518",
+   "title": "Bandana (black)",
+   "model": "wrapbandana_fr1_000"
+  },
+  {
+   "hex": "9d752d98",
+   "title": "Neck gaiter (black)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "176b8e6e",
+   "title": "Neck gaiter (blue)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "5536a31b",
+   "title": "Neck gaiter (brown)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "ffac5c27",
+   "title": "Neck gaiter (dark grey)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "894b1d03",
+   "title": "Neck gaiter (green)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "63e1ae94",
+   "title": "Neck gaiter (grey)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "8d239730",
+   "title": "Neck gaiter (light blue)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "ed6a8acb",
+   "title": "Neck gaiter (light grey)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "16996de3",
+   "title": "Neck gaiter (light purple)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "8fbd774f",
+   "title": "Neck gaiter (navy)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "44e44527",
+   "title": "Neck gaiter (pink)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "bd4b46ed",
+   "title": "Neck gaiter (purple)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "53d39448",
+   "title": "Neck gaiter (red)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "5ede673a",
+   "title": "Neck gaiter (sand)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "8c38b649",
+   "title": "Neck gaiter (tan)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "9a1b97ac",
+   "title": "Neck gaiter (white)",
+   "model": "wrapneckgaiter_fr1_000"
+  },
+  {
+   "hex": "4f2fa82a",
+   "title": "Neck gaiter (yellow)",
+   "model": "wrapneckgaiter_fr1_000"
+  }
+ ],
+ "jason": [
+  {
+   "hex": "6fa0a94b",
+   "title": "Surgical mask (black)",
+   "model": "maskssurgical_mr1_000"
+  },
+  {
+   "hex": "c0de3d00",
+   "title": "Ski mask, 3 holes (black)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "cbab7572",
+   "title": "Skull mask (Sinfrontera heist)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "a47368b8",
+   "title": "Diving mask (blue)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "dc3fb7e1",
+   "title": "Diving mask (brown)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "16ab09f8",
+   "title": "Diving mask (charcoal)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "773dca1c",
+   "title": "Diving mask (green)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "aea5ca5f",
+   "title": "Diving mask (orange)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "381f9ee6",
+   "title": "Diving mask (red)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "c829904e",
+   "title": "Diving mask (white)",
+   "model": "masksdiving_mr1_000"
+  },
+  {
+   "hex": "a2e5ef14",
+   "title": "Diving mask, model 1",
+   "model": "masksdiving_mr1_001"
+  },
+  {
+   "hex": "aec16a48",
+   "title": "Diving mask, model 2 (black)",
+   "model": "masksdiving_mr1_002"
+  },
+  {
+   "hex": "44b41d4b",
+   "title": "Diving mask, model 2 (blue)",
+   "model": "masksdiving_mr1_002"
+  },
+  {
+   "hex": "dce8fc00",
+   "title": "Diving mask, model 2 (grey)",
+   "model": "masksdiving_mr1_002"
+  },
+  {
+   "hex": "a0bc0744",
+   "title": "Diving mask, style 2 (black)",
+   "model": "masksdiving_mr1_002"
+  },
+  {
+   "hex": "db90cf40",
+   "title": "Dust mask (costume)",
+   "model": "masksdust_mr1_000"
+  },
+  {
+   "hex": "c961c1de",
+   "title": "Gas mask (costume)",
+   "model": "masksgas_mr1_000"
+  },
+  {
+   "hex": "0bd741ce",
+   "title": "Bunny masquerade mask (red)",
+   "model": "masksmasquerade_mr1_011"
+  },
+  {
+   "hex": "07d365ef",
+   "title": "Horned demon mask (shop colour 1)",
+   "model": "masksnovelty_mr1_012"
+  },
+  {
+   "hex": "7164f04c",
+   "title": "Gimp hood (costume, black)",
+   "model": "masksnovelty_mr1_044"
+  },
+  {
+   "hex": "45ea9958",
+   "title": "Gimp hood (costume, charcoal)",
+   "model": "masksnovelty_mr1_044"
+  },
+  {
+   "hex": "b93f835c",
+   "title": "Werewolf mask (costume)",
+   "model": "masksnovelty_mr1_046"
+  },
+  {
+   "hex": "4ffd3a23",
+   "title": "Werewolf mask (shop colour 1)",
+   "model": "masksnovelty_mr1_046"
+  },
+  {
+   "hex": "423b9ea0",
+   "title": "Werewolf mask (shop colour 2)",
+   "model": "masksnovelty_mr1_046"
+  },
+  {
+   "hex": "537cc122",
+   "title": "Werewolf mask (shop colour 3)",
+   "model": "masksnovelty_mr1_046"
+  },
+  {
+   "hex": "82545bdc",
+   "title": "Creepy Man Mask (costume, red)",
+   "model": "masksnovelty_mr1_047"
+  },
+  {
+   "hex": "3b91d3f6",
+   "title": "Creepy Man Mask (shop colour 1)",
+   "model": "masksnovelty_mr1_047"
+  },
+  {
+   "hex": "6d3fb751",
+   "title": "Creepy Man Mask (shop colour 2)",
+   "model": "masksnovelty_mr1_047"
+  },
+  {
+   "hex": "5f059add",
+   "title": "Creepy Man Mask (shop colour 3)",
+   "model": "masksnovelty_mr1_047"
+  },
+  {
+   "hex": "6ee43aa6",
+   "title": "Creepy Man Mask (shop colour 4)",
+   "model": "masksnovelty_mr1_047"
+  },
+  {
+   "hex": "04912531",
+   "title": "Rabbit mask (costume)",
+   "model": "masksnovelty_mr1_048"
+  },
+  {
+   "hex": "a0446deb",
+   "title": "Rabbit mask (shop colour 1)",
+   "model": "masksnovelty_mr1_048"
+  },
+  {
+   "hex": "69267fb0",
+   "title": "Rabbit mask (shop colour 2)",
+   "model": "masksnovelty_mr1_048"
+  },
+  {
+   "hex": "5255520e",
+   "title": "Rabbit mask (shop colour 3)",
+   "model": "masksnovelty_mr1_048"
+  },
+  {
+   "hex": "a28d8da0",
+   "title": "Monster mask",
+   "model": "masksnovelty_mr1_050"
+  },
+  {
+   "hex": "e4230d32",
+   "title": "Old Person Mask (costume)",
+   "model": "masksnovelty_mr1_053"
+  },
+  {
+   "hex": "f6ecd8e2",
+   "title": "Zombie mask (costume)",
+   "model": "masksnovelty_mr1_057"
+  },
+  {
+   "hex": "764295ab",
+   "title": "Eagle mascot head (costume)",
+   "model": "masksnovelty_mr1_058"
+  },
+  {
+   "hex": "f253ef95",
+   "title": "Cat mascot head (costume) (brown)",
+   "model": "masksnovelty_mr1_059"
+  },
+  {
+   "hex": "b6f2da7a",
+   "title": "Novelty mask (Mascot costume) (white)",
+   "model": "masksnovelty_mr1_060"
+  },
+  {
+   "hex": "c69879c5",
+   "title": "Novelty mask (Mascot costume, orange)",
+   "model": "masksnovelty_mr1_060"
+  },
+  {
+   "hex": "2aa17e91",
+   "title": "Caricature mask (costume, slicked hair)",
+   "model": "masksnovelty_mr1_064"
+  },
+  {
+   "hex": "9a68cb54",
+   "title": "Bird head mask (costume) (yellow)",
+   "model": "masksnovelty_mr1_066"
+  },
+  {
+   "hex": "98c44f30",
+   "title": "Ball gag (costume)",
+   "model": "masksnovelty_mr1_067"
+  },
+  {
+   "hex": "e5853c87",
+   "title": "Caricature mask (costume, grinning man)",
+   "model": "masksnovelty_mr1_071"
+  },
+  {
+   "hex": "b5e1e9e8",
+   "title": "Caricature mask (costume, side parting)",
+   "model": "masksnovelty_mr1_072"
+  },
+  {
+   "hex": "ed18ae9d",
+   "title": "Animal head mask (costume)",
+   "model": "masksnovelty_mr1_073"
+  },
+  {
+   "hex": "1ad5fdea",
+   "title": "Full Respirator, style 0, colour 1 (black)",
+   "model": "masksrespirator_mr1_000"
+  },
+  {
+   "hex": "c37cf5d1",
+   "title": "Full respirator (charcoal)",
+   "model": "masksrespirator_mr1_000"
+  },
+  {
+   "hex": "e987e8e6",
+   "title": "Hockey Mask (shop colour 4)",
+   "model": "maskstactical_mr1_000"
+  },
+  {
+   "hex": "b16c4586",
+   "title": "Hockey mask (beige)",
+   "model": "maskstactical_mr1_000"
+  },
+  {
+   "hex": "d25e3d81",
+   "title": "Hockey mask (khaki)",
+   "model": "maskstactical_mr1_000"
+  },
+  {
+   "hex": "21ef99fc",
+   "title": "Hockey mask (sand)",
+   "model": "maskstactical_mr1_000"
+  },
+  {
+   "hex": "0e65362b",
+   "title": "Hockey mask with spikes",
+   "model": "maskstactical_mr1_001"
+  },
+  {
+   "hex": "cdc9fafa",
+   "title": "Gas mask (olive)",
+   "model": "maskstactical_mr1_002"
+  },
+  {
+   "hex": "50e92edf",
+   "title": "Gas mask (shop colour 1)",
+   "model": "maskstactical_mr1_002"
+  },
+  {
+   "hex": "3ed38ab4",
+   "title": "Gas mask (shop colour 2)",
+   "model": "maskstactical_mr1_002"
+  },
+  {
+   "hex": "62600721",
+   "title": "Armoured skull mask",
+   "model": "maskstactical_mr1_003"
+  },
+  {
+   "hex": "5659a4cf",
+   "title": "Half respirator (black)",
+   "model": "maskstactical_mr1_004"
+  },
+  {
+   "hex": "87fe65df",
+   "title": "Half respirator (brown)",
+   "model": "maskstactical_mr1_004"
+  },
+  {
+   "hex": "b81a0d3e",
+   "title": "Half respirator (olive)",
+   "model": "maskstactical_mr1_004"
+  },
+  {
+   "hex": "53e6dc59",
+   "title": "Tactical mask, style 4 (olive)",
+   "model": "maskstactical_mr1_004"
+  },
+  {
+   "hex": "9851d678",
+   "title": "Wooden demon mask (costume)",
+   "model": "schelmetdemon_mr1_000"
+  },
+  {
+   "hex": "457baaa0",
+   "title": "Ski mask, 1 hole (black)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "6aa07bc6",
+   "title": "Ski mask, 1 hole (black, Erjon)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "8322c5ff",
+   "title": "Ski mask, 1 hole (blue)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "3e36550b",
+   "title": "Ski mask, 1 hole (dark grey)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "44092d54",
+   "title": "Ski mask, 1 hole (dark red)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "61ba4e85",
+   "title": "Ski mask, 1 hole (green)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "262abf64",
+   "title": "Ski mask, 1 hole (grey)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "d9f44208",
+   "title": "Ski mask, 1 hole (grey, Papa Audacity)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "00331e29",
+   "title": "Ski mask, 1 hole (navy)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "199a2846",
+   "title": "Ski mask, 1 hole (olive)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "bd0c620d",
+   "title": "Ski mask, 1 hole (red)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "7eebf4fe",
+   "title": "Ski mask, 1 hole (sand)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "86a8f594",
+   "title": "Ski mask, 1 hole (tan)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "41ddaa43",
+   "title": "Ski mask, 1 hole (white)",
+   "model": "wrapbalaclava_mr1_000"
+  },
+  {
+   "hex": "f2a53c14",
+   "title": "Ski mask, 3 holes (blue)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "6c919508",
+   "title": "Ski mask, 3 holes (dark grey)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "83d72b9d",
+   "title": "Ski mask, 3 holes (light purple)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "a77c3806",
+   "title": "Ski mask, 3 holes (red)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "702b32b0",
+   "title": "Ski mask, 3 holes (sand)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "b80ec4f0",
+   "title": "Ski mask, 3 holes (white)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "dd0e08b7",
+   "title": "Ski mask, 3 holes (yellow)",
+   "model": "wrapbalaclava_mr1_001"
+  },
+  {
+   "hex": "3cb73d53",
+   "title": "Ski mask, model 2 (black)",
+   "model": "wrapbalaclava_mr1_002"
+  },
+  {
+   "hex": "b8024552",
+   "title": "Ski mask, model 2 (blue)",
+   "model": "wrapbalaclava_mr1_002"
+  },
+  {
+   "hex": "30e97fb6",
+   "title": "Ski mask, model 2 (pink)",
+   "model": "wrapbalaclava_mr1_002"
+  },
+  {
+   "hex": "c4539598",
+   "title": "Ski mask, model 2 (red)",
+   "model": "wrapbalaclava_mr1_002"
+  },
+  {
+   "hex": "5d30586a",
+   "title": "Face bandana, style 0 (olive)",
+   "model": "wrapbandana_mr1_000"
+  },
+  {
+   "hex": "393838e6",
+   "title": "Neck gaiter (black)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "4d020a96",
+   "title": "Neck gaiter (black, Raul)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "ee35cf73",
+   "title": "Neck gaiter (black, Ricky Miller)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "0770934e",
+   "title": "Neck gaiter (blue)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "575aad44",
+   "title": "Neck gaiter (brown)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "2c050ae2",
+   "title": "Neck gaiter (dark grey)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "21cb8de1",
+   "title": "Neck gaiter (green)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "c6fe90eb",
+   "title": "Neck gaiter (grey)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "97486910",
+   "title": "Neck gaiter (light blue)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "c4576c9e",
+   "title": "Neck gaiter (light grey)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "e7d53873",
+   "title": "Neck gaiter (navy)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "b2629c89",
+   "title": "Neck gaiter (olive)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "2898601f",
+   "title": "Neck gaiter (pink)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "61321e11",
+   "title": "Neck gaiter (red)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "6bca0c3f",
+   "title": "Neck gaiter (sand)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "5ff9bc59",
+   "title": "Neck gaiter (tan)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "d4ecd25d",
+   "title": "Neck gaiter (white)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "0f167ff5",
+   "title": "Neck gaiter (yellow)",
+   "model": "wrapneckgaiter_mr1_000"
+  },
+  {
+   "hex": "d50ad07c",
+   "title": "Neck gaiter, style 0 (brown)",
+   "model": "wrapneckgaiter_mr1_000"
+  }
+ ]
+}

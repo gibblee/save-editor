@@ -15,7 +15,7 @@ Tenues : les pieces des autres persos (mascotte, loup-garou, masques...) ne sont
   --dump    ecrit hashdb/sg_looks.json (liste des looks pour l'editeur), a refaire apres sg_vendor.py
 Usage : python tools/all_cosmetics.py <src> <dst> [--items] [--story] [--shops] [--looks ...] [--fill ...]
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -131,6 +131,23 @@ def dump():
             'items': [k[0] for k in moddedlooks.target(x)['kits']]} for x in LOOKS.values()]      # LOOKS de Save Garage reprend deja COSTUME_LOOKS
     (HERE.parent / 'hashdb' / 'sg_looks.json').write_text(json.dumps(out, indent=1), encoding='utf-8')
     print('%d looks' % len(out))
+    # masques qui ne sont pas des objets (mask_wheel.py les met sur la roue d'equipement)
+    import garmentnames
+    fam, names = items.FAMILIES_PAGE, {'c0de3d00': 'Ski mask, 3 holes (black)', '6fa0a94b': 'Surgical mask (black)',
+                                       'cbab7572': 'Skull mask (Sinfrontera heist)', '796bab68': 'Skull mask (Sinfrontera heist)'}
+    masks = {'lucia': [], 'jason': []}
+    for h, v in fam['vars'].items():
+        m = re.match(r'([LJ]):((?:masks|wrap|schelmet)[a-z]*_[a-z]+[0-9]_[0-9]+)', fam['keys'][v[0]])
+        if not m or int(h, 16) in items.ITEMS:
+            continue
+        lab = garmentnames.label(h)
+        lab = lab if isinstance(lab, str) else ' '.join(str(x) for x in (lab or ())[:1])
+        col = ' (%s)' % v[1] if v[1] and v[1] not in (lab or '') else ''
+        masks['lucia' if m[1] == 'L' else 'jason'].append({'hex': h, 'title': names.get(h) or (lab or m[2]) + col, 'model': m[2]})
+    for w in masks:
+        masks[w].sort(key=lambda x: (x['hex'] not in names, x['model'], x['title']))
+    (HERE.parent / 'hashdb' / 'sg_masks.json').write_text(json.dumps(masks, indent=1), encoding='utf-8')
+    print('masques : Lucia %d, Jason %d' % (len(masks['lucia']), len(masks['jason'])))
 
 
 def main():
