@@ -18,6 +18,10 @@ class GarlicError(Exception):
     pass
 
 
+class JobLost(GarlicError):
+    pass
+
+
 class Garlic:
     def __init__(self, server=None, key=None, proxy=None):
         self.server = (server or DEFAULT_SERVER).rstrip('/')
@@ -50,7 +54,19 @@ class Garlic:
         except ValueError:
             raise GarlicError('bad response: ' + out[:120].decode('utf-8', 'replace'))
 
-    def reachable(self):
+    # 12/12 : GarlicSaves repond parfois 502 quelques secondes puis revient. Ces coupures ne doivent pas casser un import :
+    # l'etat du service, le suivi d'une tache et le telechargement du resultat sont redemandes ; une tache perdue est renvoyee.
+    OUTAGE = 90                                  # secondes de coupure continue acceptees pendant le suivi d'une tache
+
+    def reachable(self, tries=5, pause=3):
+        for n in range(tries):
+            if self._ping():
+                return True
+            if n < tries - 1:
+                time.sleep(pause)
+        return False
+
+    def _ping(self):
         try:
             # 12/12 : on teste l'API elle-meme (reponse JSON, meme « cle absente » ou « tache inconnue ») : la page d'accueil
             # du site demande maintenant une verification de navigateur et repondait 403 alors que le service marche
@@ -68,9 +84,18 @@ class Garlic:
         return ['-H', 'X-Job-Token: ' + token] if token else []
 
     def _wait(self, job_id, token='', timeout=600, on_status=None):
-        t0 = time.time(); last = None
+        t0 = time.time(); last = None; down = None
         while time.time() - t0 < timeout:
-            j = self._json(self._tok(token) + [self.server + '/api/v1/jobs/' + job_id], timeout=60)
+            try:
+                j = self._json(self._tok(token) + [self.server + '/api/v1/jobs/' + job_id], timeout=60)
+            except GarlicError:                           # coupure : la tache continue, on redemande
+                down = down or time.time()
+                if time.time() - down > self.OUTAGE:
+                    raise
+                time.sleep(3); continue
+            down = None
+            if not j.get('status') and 'not found' in str(j.get('error')).lower():
+                raise JobLost('job lost by the service')
             if j.get('status') != last and on_status:
                 on_status(j.get('status'))
             last = j.get('status')
@@ -110,18 +135,36 @@ class Garlic:
         tmp = _short_dir()
         try:
             short = os.path.join(tmp, 'result.zip')
-            self._curl(self._tok(token) + [self.server + '/api/v1/jobs/%s/result' % job_id, '-o', short])
+            for attempt in range(8):
+                try:
+                    self._curl(self._tok(token) + ['-f', self.server + '/api/v1/jobs/%s/result' % job_id, '-o', short])
+                    if not zipfile.is_zipfile(short):
+                        raise GarlicError('bad result file')
+                    break
+                except GarlicError:
+                    if attempt == 7:
+                        raise
+                    time.sleep(3 + attempt * 2)
             shutil.move(short, dest)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def _run(self, fields, path, filename, dest, on_status=None):
+        """Envoi, suivi et resultat d'une tache ; renvoyee (3 fois au plus) si le service l'a perdue en redemarrant."""
+        for attempt in range(3):
+            try:
+                jid, tok = self._submit(fields, path, filename)
+                self._wait(jid, tok, on_status=on_status)
+                return self._fetch_result(jid, tok, dest)
+            except JobLost:
+                if attempt == 2:
+                    raise
+
     def decrypt(self, image_path, out_dir, on_status=None):
         """加密镜像 -> 解压到 out_dir，返回解出的顶层目录。"""
-        jid, tok = self._submit({'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, image_path, os.path.basename(image_path))
-        self._wait(jid, tok, on_status=on_status)
         z = os.path.join(out_dir, os.path.basename(image_path) + '.zip')
         os.makedirs(out_dir, exist_ok=True)
-        self._fetch_result(jid, tok, z)
+        self._run({'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, image_path, os.path.basename(image_path), z, on_status)
         with zipfile.ZipFile(z) as zf:
             for i in zf.infolist():                         # 防路径穿越
                 n = i.filename.replace('\\', '/')
@@ -133,10 +176,8 @@ class Garlic:
         return os.path.join(out_dir, top)
 
     def encrypt(self, workspace_zip, account_id_hex, out_path, on_status=None):
-        jid, tok = self._submit({'operation': 'encrypt', 'account_id': account_id_hex, 'platform': 'ps5'}, workspace_zip, 'workspace.zip')
-        self._wait(jid, tok, on_status=on_status)
         z = out_path + '.zip'
-        self._fetch_result(jid, tok, z)
+        self._run({'operation': 'encrypt', 'account_id': account_id_hex, 'platform': 'ps5'}, workspace_zip, 'workspace.zip', z, on_status)
         with zipfile.ZipFile(z) as zf:
             files = [i for i in zf.infolist() if not i.is_dir()]
             if len(files) != 1:
@@ -175,8 +216,16 @@ class Garlic:
 
         def one(req):
             try:
-                j = call(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
-                          '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], limit=30)
+                while True:
+                    try:
+                        j = call(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
+                                  '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], limit=30)
+                        break
+                    except GarlicError as e:     # 502 : la demande n'est pas passee, on la refait tant qu'il reste du temps
+                        result.setdefault('err', str(e))
+                        if 'error code: 5' not in str(e) or done.is_set() or left() < 5:
+                            raise
+                        time.sleep(1.5)
                 if 'job_id' not in j:            # refus (limite de debit, cle coupee...) : plus aucun envoi
                     with lock:
                         result['refused'] = str(j.get('error') or j)[:120]
@@ -193,15 +242,23 @@ class Garlic:
                         if s and s != req['status']:
                             req['status'], req['since'] = s, time.monotonic()
                     if s == 'done':
-                        r = call(tk + [self.server + '/api/v1/jobs/%s/result' % jid])
+                        while True:              # cles pretes : seule la lecture est a refaire en cas de coupure
+                            try:
+                                r = call(tk + [self.server + '/api/v1/jobs/%s/result' % jid])
+                                break
+                            except GarlicError as e:
+                                result.setdefault('err', str(e))
+                                if done.is_set() or left() < 2:
+                                    raise
+                                time.sleep(1)
                         out = bytes.fromhex(r['key1'] + r['key2'] + r['nonce1'] + r['nonce2'])
                         if len(out) == 40 and left() > 0:
                             with lock:
                                 result.setdefault('v', out)
                             done.set()
                         return
-                    if s == 'failed':
-                        break
+                    if s == 'failed' or (not s and 'not found' in str(st.get('error')).lower()):
+                        break                    # « not found » : tache perdue au redemarrage du service, une autre demande suit
             except Exception as e:
                 result.setdefault('err', repr(e))
             with lock:
