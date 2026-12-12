@@ -59,6 +59,18 @@ def slots_of(b, who):
     return c
 
 
+class StoryPiece(Exception):
+    pass
+
+
+def early_missing(b, who, look):
+    """Pieces d'histoire de ce look que le perso n'a pas : l'editeur de tenues les mettrait dans la garde-robe, ce qui peut
+    bloquer leur mission (bottes 572496a3 d'un costume de Lucia : Bird in the Hand, vu le 12/12)."""
+    ids = [{'owner': who, 'item': k[0]} for k in moddedlooks.target(look)['kits']
+           if {'story', 'watch'} & set((items.ITEMS.get(int(k[0], 16)) or {}).get('tg', ()))]
+    return [x['item'] for x, st in zip(ids, items.classify(b, {'add': ids})[1]) if st == 'add'] if ids else []
+
+
 def put_look(b, who, lid, slot):
     look = LOOKS.get(lid)
     if not look or look['who'] != who:
@@ -68,6 +80,8 @@ def put_look(b, who, lid, slot):
         raise SystemExit('emplacement inconnu : %s' % slot)
     if old['kits'] and old['label'] == moddedlooks.GENERIC:      # « Outfit N » rempli : tenue du joueur
         raise SystemExit('emplacement %s : tenue du joueur, pas touchee' % slot)
+    if early_missing(b, who, look):
+        raise StoryPiece('%s contient un objet d\'histoire pas encore obtenu : %s' % (look['title'], ', '.join(early_missing(b, who, look))))
     t = moddedlooks.target(look)
     nb, _ = savedit.apply(b, {'outfitEditor': {who: {'slots': {slot: t}}}})
     got = next(s for s in slots_of(nb, who)['outfitSlots'] if s['slot'] == slot)
@@ -91,6 +105,8 @@ def fill(b, who):
         try:
             b = put_look(b, who, look['id'], room[0])
             room.pop(0)
+        except StoryPiece as e:
+            print('%-18s SAUTE : %s' % (look['title'], e))
         except savedit.SaveError as e:
             print('%-18s REFUSE : %s' % (look['title'], e)); refused += 1
     return b, refused
@@ -143,7 +159,10 @@ def main():
             for k in SHOPS:
                 b, n = add_items(b, k, lambda e: e['k'] == k); bad += n
     for x in filter(None, a.looks.split(',')):
-        b = put_look(b, *x.split(':'))
+        try:
+            b = put_look(b, *x.split(':'))
+        except StoryPiece as e:
+            raise SystemExit(str(e))
     for who in filter(None, a.fill.split(',')):
         b, n = fill(b, who); bad += n
     if a.stall:
