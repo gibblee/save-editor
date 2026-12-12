@@ -178,6 +178,20 @@ def command(op, a):
             'Every cosmetic item' + (', story items' if a.get('story') else '') + (', hair, make-up, nails and tattoos' if a.get('shops') else '')
     if op == 'free_stall':         # 12/12 : stand du Mud Club (Thrillbillies) : rendre ses vetements a acheter
         return ['all_cosmetics.py', '{src}', '{dst}', '--stall'], 'Mud Club stall clothes taken out'
+    if op == 'mask_wheel':         # 13/12 : masques speciaux sur la roue d'equipement (tools/mask_wheel.py)
+        return ['mask_wheel.py', '{src}', '{dst}'], 'Special masks on the equipment wheel'
+    if op == 'body':               # 13/12 : force et poids ensemble (tools/sg_body.py)
+        who, args = a['who'], []
+        if who not in ('jason', 'lucia'):
+            raise ValueError('bad character')
+        for k, top in (('muscle', 4 if who == 'lucia' else 3), ('weight', 3)):
+            if a.get(k) is not None:
+                if not 0 <= int(a[k]) <= top:
+                    raise ValueError('%s 0 to %d' % (k, top))
+                args += ['--' + k, str(int(a[k]))]
+        if not args:
+            raise ValueError('nothing to change')
+        return ['sg_body.py', '{src}', '{dst}', '--who', who] + args, 'Body of %s: %s' % (who.capitalize(), ' '.join(args).replace('--', ''))
     if op == 'sg_look':            # 12/12 : costume ou masque d'un autre perso dans une tenue sauvegardee
         who = a['who']
         if who not in ('jason', 'lucia'):

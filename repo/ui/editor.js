@@ -309,7 +309,8 @@
   const packOptions = (who, pk) => [[undefined, 'Xeno pack'], ['costume', 'Costumes and masks (not tested on PS5)'], ['look', 'Masked and tryhard looks']].map(([g, t]) => { const l = pk.filter(o => o.sg === g);
     return l.length ? `<optgroup label="${t}">${l.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
   const fillBtn = (who, tg) => { const n = tg.filter(t => t.empty).length;
-    return `<div class="row"><span class="row-title">Fill every free slot<div class="row-sub" style="white-space:normal">${n ? n + ' free: one costume in each, your own outfits stay' : 'No free slot: every outfit is kept'}</div></span><span></span>${btn('Fill with costumes','sgfill','small',`data-who="${who}"`, !n)}</div>`; };
+    return `<div class="row"><span class="row-title">Fill every free slot<div class="row-sub" style="white-space:normal">${n ? n + ' free: one costume in each, your own outfits stay' : 'No free slot: every outfit is kept'}</div></span><span></span>${btn('Fill with costumes','sgfill','small',`data-who="${who}"`, !n)}</div>
+      <div class="row"><span class="row-title">Keep the special masks<div class="row-sub" style="white-space:normal">The game takes masks off saved outfits. This puts the black surgical, skull and furry masks on Jason’s wheel, the skull and bunny masks on Lucia’s: put them on over any outfit. First wear any mask once in game with each character, save, then import</div></span><span></span>${btn('Put on the wheel','wheel','small')}</div>`; };
   // 12/12 : possedes + jamais possedes du catalogue du jeu = total de vetements qui existent pour ce perso
   const clothesTotal = c => c.wardrobe.length + (c.gameCatalog || []).filter(i => i.state === 'new').length;
   const clothesOf = c => `${fmt(c.wardrobe.length)} of ${fmt(clothesTotal(c))} clothes`;
@@ -1085,6 +1086,7 @@
     }
     if (a === 'cosmo') { void apply('all_cosmetics', {story:!!document.getElementById('co-story')?.checked, shops:!!document.getElementById('co-shops')?.checked}, 'Adding every cosmetic item'); return; }
     if (a === 'stall') { void apply('free_stall', {}, 'Taking the stall clothes out'); return; }
+    if (a === 'wheel') { void apply('mask_wheel', {}, 'Putting the masks on the wheel'); return; }
     if (a === 'sgfill') { void apply('sg_look', {who:t.dataset.who, fill:true}, 'Writing the costumes'); return; }
     if (a === 'vehadd') {
       const g = t.dataset.g, p = String(val('vp-' + g) || '').toUpperCase().trim();
