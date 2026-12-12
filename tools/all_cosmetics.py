@@ -3,7 +3,10 @@ sauvegardees libres, sur COPIE, par le moteur Save Garage (charge seul, comme sg
 
 Objets (--items) : chaque vetement et accessoire du catalogue Save Garage (objets jamais vus dans une save compris : le
   jeu peut les retirer au chargement), piercings, telephone. Les vetements caches (drapeau Unlock a 0) passent a 15.
-  --story   aussi les objets d'histoire : les avoir avant leur mission peut la bloquer (Save Garage, issue 129)
+  --story   aussi les objets d'histoire et les montres des planques : les avoir trop tot peut bloquer une mission
+            (Save Garage, issue 129) ou le comptage d'une montre
+  --stall   retire les vetements du stand du Mud Club, que Thrillbillies (chapitre 2) demande d'y acheter ; ceux
+            portes ou dans une tenue sauvegardee restent
   --shops   aussi coiffures, maquillage, vernis, grillz, tatouages : ca bloque le coiffeur, le salon et le tatoueur
 Tenues : les pieces des autres persos (mascotte, loup-garou, masques...) ne sont pas des objets, seule une tenue
   sauvegardee peut les porter.
@@ -93,6 +96,20 @@ def fill(b, who):
     return b, refused
 
 
+def free_stall(b):
+    import removeclothes
+    offered = lambda x: [{'owner': w, 'item': i} for w, _ in CODES for i in (removeclothes.status(x)[w].get('shop') or {}).get('mudstall', [])]
+    out = offered(b)
+    if not out:
+        print('%-18s rien a retirer' % 'stand Mud Club')
+        return b
+    nb, _ = savedit.apply(b, {'removeClothing': {'remove': out}})
+    if offered(nb):
+        raise SystemExit('stand : des vetements restent')
+    print('%-18s OK %d retires' % ('stand Mud Club', len(out)))
+    return nb
+
+
 def dump():
     out = [{'id': x['id'], 'who': x['who'], 'title': x['title'], 'costume': x in moddedlooks.COSTUME_LOOKS,
             'items': [k[0] for k in moddedlooks.target(x)['kits']]} for x in LOOKS.values()]      # LOOKS de Save Garage reprend deja COSTUME_LOOKS
@@ -103,7 +120,7 @@ def dump():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src', nargs='?'); ap.add_argument('dst', nargs='?')
-    for f in ('--items', '--story', '--shops', '--dump'):
+    for f in ('--items', '--story', '--shops', '--stall', '--dump'):
         ap.add_argument(f, action='store_true')
     ap.add_argument('--looks', default=''); ap.add_argument('--fill', default='')
     a = ap.parse_args()
@@ -115,12 +132,13 @@ def main():
     b0 = b = src.read_bytes()
     bad = 0
     if a.items:
+        early = lambda e: 'story' in e['tg'] or 'watch' in e['tg']
         cloth = lambda e: e['l'] == 4 and e['k'] not in SHOPS + PLAIN
-        b, n = add_items(b, 'clothes', lambda e: cloth(e) and 'story' not in e['tg']); bad += n
+        b, n = add_items(b, 'clothes', lambda e: cloth(e) and not early(e)); bad += n
         for k in PLAIN:
             b, n = add_items(b, k, lambda e: e['k'] == k); bad += n
         if a.story:
-            b, n = add_items(b, 'story clothes', lambda e: cloth(e) and 'story' in e['tg']); bad += n
+            b, n = add_items(b, 'story clothes', lambda e: cloth(e) and early(e)); bad += n
         if a.shops:
             for k in SHOPS:
                 b, n = add_items(b, k, lambda e: e['k'] == k); bad += n
@@ -128,8 +146,10 @@ def main():
         b = put_look(b, *x.split(':'))
     for who in filter(None, a.fill.split(',')):
         b, n = fill(b, who); bad += n
+    if a.stall:
+        b = free_stall(b)
     if b == b0:
-        raise SystemExit('aucun changement : tout y est deja')
+        raise SystemExit('aucun changement : rien a retirer' if a.stall else 'aucun changement : tout y est deja')
     money._load(b)
     dst.write_bytes(b)
     if a.items:                          # derniers objets caches (drapeau 0), hors de la liste de Save Garage

@@ -4,7 +4,7 @@
 2. tools/make_icon.py      -> native/res (si l'icone manque)
 3. cargo build --release --features bundle (dossier cible court : le chemin du dossier de travail est trop long pour link.exe)
 4. copie dans %LOCALAPPDATA%\\GTA6SaveEditor\\updates\\GTA6 Editor.exe : l'app s'y met a jour toute seule au lancement suivant
-   (--install <dossier> la copie aussi directement a cote de l'ancien exe, en renommant l'ancien en .old.exe)
+   (--install <dossier> la copie aussi directement a cote de l'ancien exe, en renommant l'ancien en .old.exe, puis le supprime s'il ne tourne pas)
 Usage : python tools/release.py [--install "C:\\Games\\.Logiciels\\.GTA 6 Tools"]
 """
 import argparse
@@ -56,6 +56,12 @@ def main():
             dst.rename(old)                 # Windows permet de renommer un exe en cours d'execution
         shutil.copyfile(exe, dst)
         print('installe :', dst)
+        for x in sorted(dst.parent.glob('GTA6 Editor.old*.exe')):     # 12/12 : l'ancien exe ne reste pas a cote
+            try:
+                x.unlink()
+                print('ancien exe supprime :', x.name)
+            except PermissionError:
+                print('ancien exe encore ouvert, supprime au prochain lancement :', x.name)
     if not a.no_push:
         push(a.message or 'Release %s (%.1f Mo)' % (time.strftime('%Y-%m-%d %H:%M'), exe.stat().st_size / 1e6))
 

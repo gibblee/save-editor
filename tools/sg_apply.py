@@ -138,7 +138,8 @@ def main():
             b = try_apply(b, {'garage': {'add': [], 'properties': {'give': give, 'ledger': True}}}, 'garages (%d)' % len(give), report)
     if 'clothing' in parts:
         import items
-        b = try_apply(b, {'items': items.clothing_choice()}, 'clothing', report)
+        # 12/12 : sans les objets d'histoire ni les montres des planques, qui peuvent bloquer une mission (all_cosmetics.py --story)
+        b = try_apply(b, {'items': items.clothing_choice(story=False, watches=False)}, 'clothing', report)
     if 'consumables' in parts:
         b = try_apply(b, {'consumables': {'lucia': 'all', 'jason': 'all'}}, 'consumables', report)
     if 'awards' in parts:

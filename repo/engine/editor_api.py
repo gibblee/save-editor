@@ -176,6 +176,8 @@ def command(op, a):
     if op == 'all_cosmetics':      # 12/12 : tout le catalogue cosmetique de Save Garage (tools/all_cosmetics.py)
         return ['all_cosmetics.py', '{src}', '{dst}', '--items'] + (['--story'] if a.get('story') else []) + (['--shops'] if a.get('shops') else []), \
             'Every cosmetic item' + (', story items' if a.get('story') else '') + (', hair, make-up, nails and tattoos' if a.get('shops') else '')
+    if op == 'free_stall':         # 12/12 : stand du Mud Club (Thrillbillies) : rendre ses vetements a acheter
+        return ['all_cosmetics.py', '{src}', '{dst}', '--stall'], 'Mud Club stall clothes taken out'
     if op == 'sg_look':            # 12/12 : costume ou masque d'un autre perso dans une tenue sauvegardee
         who = a['who']
         if who not in ('jason', 'lucia'):

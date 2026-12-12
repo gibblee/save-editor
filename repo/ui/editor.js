@@ -309,7 +309,7 @@
   const packOptions = (who, pk) => [[undefined, 'Xeno pack'], ['costume', 'Costumes and masks (not tested on PS5)'], ['look', 'Masked and tryhard looks']].map(([g, t]) => { const l = pk.filter(o => o.sg === g);
     return l.length ? `<optgroup label="${t}">${l.map(o => `<option value="${esc(o.slot)}" ${o.slot === S.xoPack[who] ? 'selected' : ''}>${esc(o.title)} · ${o.n} pieces${o.naked ? ' · naked' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
   const fillBtn = (who, tg) => { const n = tg.filter(t => t.empty).length;
-    return `<div class="row"><span class="row-title">Fill every free slot<div class="row-sub">${n ? n + ' free: one costume in each, your own outfits stay' : 'No free slot: every outfit is kept'}</div></span><span></span>${btn('Fill with costumes','sgfill','small',`data-who="${who}"`, !n)}</div>`; };
+    return `<div class="row"><span class="row-title">Fill every free slot<div class="row-sub" style="white-space:normal">${n ? n + ' free: one costume in each, your own outfits stay' : 'No free slot: every outfit is kept'}</div></span><span></span>${btn('Fill with costumes','sgfill','small',`data-who="${who}"`, !n)}</div>`; };
   // 12/12 : possedes + jamais possedes du catalogue du jeu = total de vetements qui existent pour ce perso
   const clothesTotal = c => c.wardrobe.length + (c.gameCatalog || []).filter(i => i.state === 'new').length;
   const clothesOf = c => `${fmt(c.wardrobe.length)} of ${fmt(clothesTotal(c))} clothes`;
@@ -474,12 +474,10 @@
     const left = chars().reduce((n, c) => n + (c.gameCatalog || []).length, 0);
     const cosmo = `<div class="panel"><div class="panel-head"><h2>Every cosmetic item</h2><span class="tag ok">wardrobe method tested on PS5</span></div>
       <p class="sub">Every garment, mask, piercing and phone case the game has for Lucia and Jason, hidden ones included. ${left ? fmt(left) + ' clothes missing or hidden in this save' : 'No clothes missing in this save'}</p>
-      <label class="optrow"><input type="checkbox" id="co-story"><span><b>Story items too</b><div class="row-sub">Only once the story is finished: owning them early can block a mission (Thrillbillies, Credit Check, Bird in the Hand)</div></span></label>
+      <label class="optrow"><input type="checkbox" id="co-story"><span><b>Story items too</b><div class="row-sub">Only once the story is finished: owning them early can block a mission (Thrillbillies, Credit Check, Bird in the Hand) or a hideout watch</div></span></label>
       <label class="optrow"><input type="checkbox" id="co-shops"><span><b>Hair, make-up, nails, grillz and tattoos too</b><div class="row-sub">Stops the barber, salon and tattoo shops from working. They sell all of it anyway</div></span></label>
-      <div class="toolbar" style="margin-top:16px;justify-content:flex-end">${btn('Add everything','cosmo','small primary')}</div></div>`;
-    const wall = `<div class="panel"><div class="panel-head"><h2>Unlock all clothing</h2><span class="tag ok">wardrobe method tested on PS5</span></div>
-      <p class="sub">Every piece seen in real players’ wardrobes (288 saves): about 1,300 for Lucia and 1,000 for Jason, mission items included</p>
-      <div class="toolbar" style="margin-top:16px;justify-content:flex-end">${btn('Lucia','wall','small',`data-who="lucia"`)}${btn('Jason','wall','small',`data-who="jason"`)}${btn('Both','wall','small primary',`data-who="lucia,jason"`)}</div></div>`;
+      <div class="toolbar" style="margin-top:16px;justify-content:flex-end">${btn('Add everything','cosmo','small primary')}</div>
+      <div class="row"><span class="row-title">Thrillbillies not done yet?<div class="row-sub" style="white-space:normal">This Chapter 2 mission has you buy an outfit at the Mud Club stall. Takes the stall’s clothes out of both wardrobes so there is something left to buy. Pieces you wear or keep in an outfit stay</div></span><span></span>${btn('Free the stall','stall','small')}</div></div>`;
     const who = S.char === 0 ? 'lucia' : 'jason', pk = m.pack[who] || [], tg = m.targets[who] || [];
     const out = `<div class="panel"><div class="panel-head"><h2>Modded outfits</h2>${charSeg()}</div>
       <p class="sub" style="margin-bottom:12px">Xeno pack (confirmed on PS5 by them), costumes, masks and Save Garage looks. Written into a free outfit slot or over an outfit already modded, never over your own. If a mask comes off, put the outfit in your car trunk and wear it from there</p>
@@ -501,7 +499,7 @@
       <label class="optrow"><input type="checkbox" id="ws-keep"><span><b>Keep the cars</b><div class="row-sub">Otherwise every vehicle with a record is removed</div></span></label>
       <div class="toolbar" style="margin-top:12px">${btn('Make it the worst save', 'worst', 'primary')}</div></div>`;
     return hero('Mega save · ' + (curSlot()?.subtitle || ''), 'The best save in Leonida', 'Completion, cheats, guns, clothes, cars and modded outfits, applied to a copy, then checked before sending') +
-      `<div class="mega-grid"><div>${sg}</div><div class="stack">${cosmo}${out}${wall}</div></div>` + gar + worst;
+      `<div class="mega-grid"><div>${sg}</div><div class="stack">${cosmo}${out}</div></div>` + gar + worst;
   }
   function viewHex() {
     const h = S.hex;
@@ -528,7 +526,7 @@
       ['cheats','61 cheats','Unlocked the way the game does'], ['guns','All guns','Every gun offered, for Lucia and Jason, as if bought'],
       ['ammo','Full ammo','Every carried ammo type at the game’s full load'], ['world','Character and world','Health 250, full armour, map revealed, special meter, skills 99, vest, strength, cardio and focus max, bars at 100'],
       ['garages','Garages','Gives every garage the game sells, so cars can be parked even early in the story'],
-      ['clothing','Clothing (Save Garage catalogue)','Every garment for both characters, the way Save Garage adds them (PS5-tested)'],
+      ['clothing','Clothing (Save Garage catalogue)','Every garment for both characters except story items, the way Save Garage adds them (PS5-tested)'],
       ['consumables','Consumables','Adrenaline, Zombix, cigarettes and cigars filled for both'], ['awards','54 profile awards','Marked done, as in a 100% save']];
   // ---------- pages du cadre Vice (03/12) ----------
   const cashOf = inv => (S.data?.money?.items || []).find(i => i.kind === 'cash' && i.inv === inv);
@@ -1086,8 +1084,8 @@
       void apply('sg_max', {parts, cheatsEarly: !!document.getElementById('sg-early')?.checked, luciaMuscle: Number(val('sg-lmuscle'))}, 'Save Garage: applying'); return;
     }
     if (a === 'cosmo') { void apply('all_cosmetics', {story:!!document.getElementById('co-story')?.checked, shops:!!document.getElementById('co-shops')?.checked}, 'Adding every cosmetic item'); return; }
+    if (a === 'stall') { void apply('free_stall', {}, 'Taking the stall clothes out'); return; }
     if (a === 'sgfill') { void apply('sg_look', {who:t.dataset.who, fill:true}, 'Writing the costumes'); return; }
-    if (a === 'wall') { void apply('wardrobe_all', {who:t.dataset.who.split(',')}, 'Unlocking all clothing'); return; }
     if (a === 'vehadd') {
       const g = t.dataset.g, p = String(val('vp-' + g) || '').toUpperCase().trim();
       if (p && !/^[A-Z0-9 ]{1,8}$/.test(p)) { toast('Plate: 1 to 8 characters, letters, digits or spaces'); return; }

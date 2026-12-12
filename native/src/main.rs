@@ -252,15 +252,37 @@ enum UserEvent {
     Failed(String),
 }
 
+/// 12/12 : efface « GTA6 Editor.old.exe », « .old2.exe »... a cote de l'exe. Juste apres une mise a jour, l'ancien tourne
+/// encore un instant : on reessaie pendant 30 s, en arriere-plan.
+fn clean_old(dir: std::path::PathBuf, stem: String) {
+    std::thread::spawn(move || {
+        let prefix = format!("{stem}.old");
+        for _ in 0..30 {
+            let mut left = false;
+            for f in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+                let name = f.file_name().to_string_lossy().into_owned();
+                let num = name.strip_prefix(&prefix).and_then(|x| x.strip_suffix(".exe"));
+                if num.is_some_and(|x| x.chars().all(|c| c.is_ascii_digit())) && std::fs::remove_file(f.path()).is_err() {
+                    left = true;
+                }
+            }
+            if !left {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(1));
+        }
+    });
+}
+
 /// 03/12 : mise a jour automatique. Un exe plus recent depose dans %LOCALAPPDATA%\GTA6SaveEditor\updates
 /// (« GTA6 Editor.exe ») remplace celui-ci au lancement : l'ancien est renomme en .old.exe (Windows autorise
-/// le renommage d'un exe en cours), le nouveau est copie a sa place puis relance. Le .old.exe est efface au lancement suivant.
+/// le renommage d'un exe en cours), le nouveau est copie a sa place puis relance. Le .old.exe est efface par la nouvelle version (clean_old).
 fn self_update() -> bool {
     let Ok(me) = std::env::current_exe() else { return false };
     let Some(dir) = me.parent() else { return false };
     let stem = me.file_stem().and_then(|s| s.to_str()).unwrap_or("GTA6 Editor").to_string();
     let old = dir.join(format!("{stem}.old.exe"));
-    let _ = std::fs::remove_file(&old);
+    clean_old(dir.to_path_buf(), stem.clone());
     let cand = app_data().join("updates").join("GTA6 Editor.exe");
     if !cand.is_file() {
         return false;
@@ -273,6 +295,7 @@ fn self_update() -> bool {
         let _ = std::fs::remove_file(&cand);
         return false;
     }
+    let _ = std::fs::remove_file(&old);
     if std::fs::rename(&me, &old).is_err() {
         return false;
     }
