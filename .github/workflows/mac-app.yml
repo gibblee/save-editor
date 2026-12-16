@@ -39,12 +39,14 @@ jobs:
           set -o pipefail
           bash tools/mac_smoke_test.sh "native/dist/$ARCH/GTA6 Save Editor.app" native/dist 2>&1 | tee smoke.log
       - name: Report the end of the logs
-        if: failure()
+        if: always()
+        env:
+          LEVEL: ${{ job.status == 'success' && 'notice' || 'error' }}
         run: |
           for f in build.log smoke.log; do
             [ -f "$f" ] || continue
-            msg=$(tail -n 60 "$f" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-            echo "::error title=$f ($ARCH)::$msg"
+            msg=$(tail -n 70 "$f" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::$LEVEL title=$f ($ARCH)::$msg"
           done
       - uses: actions/upload-artifact@v4
         with:
