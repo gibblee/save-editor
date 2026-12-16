@@ -3,7 +3,8 @@
 #   1. signature et Info.plist
 #   2. le Python embarque : modules du moteur, chiffrement, HTTPS
 #   3. le service Save Garage demarre avec ses donnees dans <data>/sg, pas dans ~/Library/Application Support/MoonSlot
-#   4. l'app elle-meme : la fenetre demarre le moteur, sa page le contacte ; « Quitter » l'arrete ; rien n'a change dans l'app
+#   4. l'app elle-meme : la fenetre demarre le moteur, sa page le contacte, confirm() y marche ; « Quitter » l'arrete ;
+#      rien n'a change dans l'app
 # Usage : bash tools/mac_smoke_test.sh "native/dist/arm64/GTA6 Save Editor.app" [dossier des captures]
 set -euo pipefail
 APP="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -73,7 +74,8 @@ MOON_AFTER="$(ls -d "$HOME/Library/Application Support/MoonSlot" 2>/dev/null || 
 step "l'app"
 rm -rf "$SUPPORT"
 if curl -sf "http://127.0.0.1:$PORT/api/state" >/dev/null; then echo "port $PORT already in use"; exit 1; fi
-open -n "$APP"
+FAIL=""
+open -n --env GSE_TEST_DIALOGS=1 "$APP"      # confirm()/alert() repondent OK sans fenetre (native/src/main.rs, mac::test_dialogs)
 up=""
 for _ in $(seq 120); do
   if curl -sf "http://127.0.0.1:$PORT/api/state" | grep -q '"titles"'; then up=1; break; fi
@@ -93,6 +95,10 @@ for _ in $(seq 100); do
   sleep 0.2
 done
 echo "window page connected to the engine: ${seen:-not seen}"
+for _ in $(seq 40); do [ -s "$SUPPORT/dialog-test.txt" ] && break; sleep 0.5; done
+res="$(cat "$SUPPORT/dialog-test.txt" 2>/dev/null || echo missing)"
+echo "confirm() in the window returned: $res"
+[ "$res" = "confirm=true" ] || { echo "ERROR: native confirm() dialogs are not working"; FAIL=1; }
 sleep 3
 mkdir -p "$SHOTS"
 screencapture -x "$SHOTS/screenshot-$(uname -m).png" 2>/dev/null && echo "screenshot saved" || echo "no screenshot"
@@ -115,4 +121,5 @@ step "l'app n'a pas change"
 codesign --verify --deep --strict "$APP"
 find "$APP" -name __pycache__ | head -3 | grep . && { echo "bytecode written inside the app"; exit 1; } || echo "nothing written inside the app"
 [ -n "$gone" ] || exit 1
+[ -z "$FAIL" ] || exit 1
 echo; echo "SMOKE TEST PASSED"

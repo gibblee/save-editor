@@ -394,7 +394,16 @@ mod mac {
         Menus { bar, window, quit: quit.id().clone(), reload: reload.id().clone() }
     }
 
+    /// Test (tools/mac_smoke_test.sh) : avec GSE_TEST_DIALOGS, confirm() et alert() repondent OK sans rien afficher, et la
+    /// page ecrit ce que confirm() lui a rendu dans <dossier de l'app>/dialog-test.txt (« false » = fenetres non branchees).
+    pub fn test_dialogs() -> bool {
+        std::env::var_os("GSE_TEST_DIALOGS").is_some()
+    }
+
     fn alert(msg: &NSString, cancel: bool) -> bool {
+        if test_dialogs() {
+            return true;
+        }
         let Some(mtm) = MainThreadMarker::new() else { return false };
         let a = NSAlert::new(mtm);
         a.setMessageText(msg);
@@ -553,6 +562,17 @@ fn main() -> wry::Result<()> {
             mac::reveal(&p);
         }
     });
+    #[cfg(target_os = "macos")]
+    let builder = if mac::test_dialogs() {
+        let out = app_data().join("dialog-test.txt");
+        builder
+            .with_initialization_script("setTimeout(function () { window.ipc.postMessage('confirm=' + confirm('GSE dialog test')); }, 300);")
+            .with_ipc_handler(move |req| {
+                let _ = std::fs::write(&out, req.body());
+            })
+    } else {
+        builder
+    };
     let webview = builder
         .with_html(LOADING)
         .with_devtools(cfg!(debug_assertions))
