@@ -19,11 +19,16 @@ concurrency:
 
 jobs:
   mac:
-    runs-on: macos-15
+    # each app on a Mac with its own processor: the smoke test starts it natively, and the two pools queue apart
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm64, x86_64]
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
     env:
       ARCH: ${{ matrix.arch }}
     steps:
@@ -31,8 +36,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Rosetta (to start the Intel app on this Apple Silicon runner)
-        if: matrix.arch == 'x86_64'
+      - name: Rosetta (to start the Intel app on an Apple Silicon runner)
+        if: matrix.arch == 'x86_64' && runner.arch == 'ARM64'
         run: softwareupdate --install-rosetta --agree-to-license || true
       - name: Build
         run: |
