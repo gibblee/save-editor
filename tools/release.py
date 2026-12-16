@@ -27,6 +27,8 @@ def run(cmd, **kw):
 
 
 def main():
+    if sys.platform == 'darwin':    # 16/12 : l'exe unique est Windows ; l'app Mac se fabrique avec tools/build_mac.py
+        raise SystemExit('release.py builds the Windows exe. On a Mac, run: python3 tools/build_mac.py')
     ap = argparse.ArgumentParser()
     ap.add_argument('--install', help='dossier ou remplacer GTA6 Editor.exe tout de suite')
     ap.add_argument('--no-push', action='store_true', help='ne pas committer / pousser sur GitHub')

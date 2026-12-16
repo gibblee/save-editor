@@ -7,6 +7,14 @@ edition = "2024"
 tao = "0.38.0"
 wry = "0.58.2"
 
+# Mac : barre de menus (muda) et fenetres confirm()/alert() natives (objc2, deja utilises par tao et wry)
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = { version = "0.22.2", default-features = false }
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAlert", "NSApplication", "NSButton", "NSControl", "NSResponder", "NSView"] }
+block2 = "0.6"
+
 [features]
 bundle = []
 
@@ -16,3 +24,4 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+

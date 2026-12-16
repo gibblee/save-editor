@@ -8,6 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS, DB, WORK = ROOT / 'tools', ROOT / 'hashdb', ROOT / 'travail'
+# 16/12 : caches calcules (historique, pieces de vehicules). L'app Mac est signee et peut etre en lecture seule : son lanceur
+# donne GSE_CACHE (~/Library/Application Support/GTA6SaveEditor/cache). Sinon, comme avant, a cote des donnees.
+CACHE = Path(os.environ['GSE_CACHE']) if os.environ.get('GSE_CACHE') else DB
 sys.path.insert(0, str(TOOLS))
 import money  # noqa: E402
 import wardrobe as W  # noqa: E402
@@ -163,7 +166,7 @@ def save_files():
 def history():
     files = save_files()
     sig = [(f, os.path.getmtime(f)) for f in files]
-    cf = DB / 'editor_history.json'
+    cf = CACHE / 'editor_history.json'
     if cf.exists():
         try:
             c = json.loads(cf.read_text(encoding='utf-8'))
@@ -201,6 +204,7 @@ def history():
         except Exception:
             continue
     c = {'sig': sig, 'owned': {k: sorted(v) for k, v in owned.items()}, 'kits': kits, 'kitSeen': kit_seen, 'positions': positions}
+    cf.parent.mkdir(parents=True, exist_ok=True)
     cf.write_text(json.dumps(c), encoding='utf-8')
     return c
 
@@ -238,6 +242,9 @@ def vehicle_parts():
     if 'parts' in _cache:
         return _cache['parts']
     if not cf.exists():
+        cf = CACHE / 'vehicle_parts.tsv'
+    if not cf.exists():
+        cf.parent.mkdir(parents=True, exist_ok=True)
         rows = {}
         for f in sorted(glob.glob(str(DB / 'community' / 'hashes_*.tsv'))):
             for line in open(f, encoding='utf-8', errors='replace'):

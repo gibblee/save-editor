@@ -36,6 +36,11 @@ def files():
         rel = f.relative_to(VENV_SP)
         if f.is_file() and rel.parts[0].split('-')[0].lower() in ('cryptography', 'cffi', 'pycparser', '_cffi_backend.cp314') and '__pycache__' not in rel.parts:
             yield f, 'python/Lib/site-packages/' + rel.as_posix()
+    yield from app_files()
+
+
+def app_files():
+    """Moteur, interface, outils et donnees du jeu (chemins sous app/). Aussi utilise par tools/build_mac.py."""
     repo = ROOT / 'repo'
     for sub in ('engine', 'ui', 'vendor/save-garage', 'vendor/poc', 'preview'):
         for f in (repo / sub).rglob('*'):

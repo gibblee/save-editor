@@ -15,6 +15,10 @@ fn rc_exe() -> Option<PathBuf> {
 fn main() {
     println!("cargo:rerun-if-changed=res/app.rc");
     println!("cargo:rerun-if-changed=res/app.ico");
+    // 16/12 : sur Mac l'icone est dans l'app (Contents/Resources/app.icns, tools/build_mac.py), pas dans l'executable
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("app.res");
     match rc_exe() {
         Some(rc) => {

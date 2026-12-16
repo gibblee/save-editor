@@ -30,3 +30,6 @@ __pycache__/
 # Sauvegardes manuelles avant modif (fichier.avant-xxx)
 *.avant*
 *.bak
+
+# App Mac (tools/build_mac.py)
+native/dist/

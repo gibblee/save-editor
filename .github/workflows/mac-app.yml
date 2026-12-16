@@ -1,0 +1,31 @@
+# Builds the Mac app (tools/build_mac.py) on a GitHub Mac, for Apple Silicon and Intel, and keeps the two zips as
+# artifacts of the run. Started by hand: Actions > mac-app > Run workflow.
+# The build has no travail/ folder (it is not in git): the donor save, the Xeno catalogue names and the save history that
+# the Windows exe carries are missing from it. Build on a Mac that has travail/ to include them.
+# The app is signed ad hoc. For a Developer ID signed and notarized app, run tools/build_mac.py --sign ... on a Mac.
+name: mac-app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    strategy:
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build
+        run: python3 tools/build_mac.py --arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA6SaveEditor-mac-${{ matrix.arch }}
+          path: native/dist/GTA6SaveEditor-mac-${{ matrix.arch }}.zip
+          if-no-files-found: error

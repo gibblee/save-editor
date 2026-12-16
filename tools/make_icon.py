@@ -1,9 +1,11 @@
 """03/12 : icone de l'app (le « V » rose de la barre laterale sur fond sombre arrondi), sans Pillow.
 Ecrit native/res/app.ico (PNG 16..256 dans l'ICO) et native/res/icon64.rgba (pour l'icone de la fenetre).
-Usage : python tools/make_icon.py
+16/12 : et native/res/app.icns pour l'app Mac (PNG 16..1024, logo en retrait comme les autres icones du Dock).
+Usage : python tools/make_icon.py [--mac]   (--mac : seulement app.icns)
 """
 import math
 import struct
+import sys
 import zlib
 from pathlib import Path
 
@@ -58,8 +60,38 @@ def png(n, raw):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', n, n, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
 
 
+def padded(n, inset):
+    """Icone n x n dont le carre arrondi ne fait que (1 - 2*inset) de la largeur, centre sur un fond transparent (grille
+    des icones macOS : 824 px sur 1024)."""
+    k = int(round(n * (1 - 2 * inset)))
+    inner, off = render(k), (n - k) // 2
+    px = bytearray()
+    for y in range(n):
+        px.append(0)
+        if off <= y < off + k:
+            r = (y - off) * (k * 4 + 1) + 1
+            px += bytes(4 * off) + inner[r:r + k * 4] + bytes(4 * (n - k - off))
+        else:
+            px += bytes(4 * n)
+    return bytes(px)
+
+
+def icns():
+    """app.icns : une entree PNG par taille (types icp4..ic14, lus par macOS 10.7+)."""
+    kinds = [('icp4', 16), ('icp5', 32), ('icp6', 64), ('ic07', 128), ('ic08', 256), ('ic09', 512), ('ic10', 1024),
+             ('ic11', 32), ('ic12', 64), ('ic13', 256), ('ic14', 512)]
+    pngs = {n: png(n, padded(n, 0.1)) for n in sorted({n for _, n in kinds})}
+    body = b''.join(t.encode() + struct.pack('>I', 8 + len(pngs[n])) + pngs[n] for t, n in kinds)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'app.icns').write_bytes(b'icns' + struct.pack('>I', 8 + len(body)) + body)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    if '--mac' in sys.argv:
+        icns()
+        print('ok', OUT / 'app.icns')
+        return
     sizes = [16, 24, 32, 48, 64, 128, 256]
     imgs = {n: render(n) for n in sizes}
     pngs = [png(n, imgs[n]) for n in sizes]
@@ -73,6 +105,7 @@ def main():
     raw64 = b''.join(imgs[64][r * (64 * 4 + 1) + 1:(r + 1) * (64 * 4 + 1)] for r in range(64))
     (OUT / 'icon64.rgba').write_bytes(raw64)
     (OUT / 'icon256.png').write_bytes(pngs[-1])
+    icns()
     print('ok', OUT)
 
 

@@ -52,8 +52,12 @@ class Bridge:
             finally:
                 s.close()
         home = self.app.DATA / 'sg'
-        (home / 'MoonSlot').mkdir(parents=True, exist_ok=True)
-        cfg = home / 'MoonSlot' / 'config.json'
+        # 16/12 : son dossier de donnees est %LOCALAPPDATA%\\MoonSlot sous Windows, ~/Library/Application Support/MoonSlot sur Mac
+        # (LOCALAPPDATA n'y compte pas) : sur Mac on lui donne aussi HOME, pour qu'il reste dans <data>/sg et pas dans le sien
+        mac = sys.platform == 'darwin'
+        moon = home / 'Library' / 'Application Support' / 'MoonSlot' if mac else home / 'MoonSlot'
+        moon.mkdir(parents=True, exist_ok=True)
+        cfg = moon / 'config.json'
         try:
             c = json.loads(cfg.read_text('utf-8'))
         except (OSError, ValueError):
@@ -63,6 +67,10 @@ class Bridge:
         env = dict(os.environ, SAVEGARAGE_PORT=str(self.port), SAVEGARAGE_NO_BROWSER='1', SAVEGARAGE_DESKTOP='1', SAVEGARAGE_LIFELINE='stdin',
                    LOCALAPPDATA=str(home), PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1')
         env.pop('SAVEGARAGE_TOKEN', None)
+        if mac:
+            env['HOME'] = str(home)
+        if os.environ.get('PYTHONPYCACHEPREFIX'):    # app Mac : bytecode dans le dossier utilisateur, pas dans l'app signee
+            env.pop('PYTHONDONTWRITEBYTECODE')
         self.log = open(home / 'service.log', 'ab')
         self.proc = subprocess.Popen([sys.executable, str(ED.TOOLS / 'sg_embed.py'), str(home / 'ui-cache')], env=env, stdin=subprocess.PIPE,
                                      stdout=self.log, stderr=self.log, cwd=str(home), creationflags=0x08000000 if os.name == 'nt' else 0)
