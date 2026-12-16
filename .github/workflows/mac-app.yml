@@ -7,8 +7,6 @@ name: mac-app
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/busy-noether-x4u9mq]
 
 permissions:
   contents: read
