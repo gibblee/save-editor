@@ -14,9 +14,13 @@ PY="$RES/python/bin/python3"
 SUPPORT="$HOME/Library/Application Support/GTA6SaveEditor"
 PORT=46606
 step() { echo; echo "== $*"; }
+# comme l'app (native/src/main.rs) : le Python embarque ecrit son bytecode hors de l'app, sinon la signature ne tient plus
+T="$(mktemp -d)"
+export PYTHONPYCACHEPREFIX="$T/pycache"
 
 step "signature"
 codesign --verify --deep --strict --verbose=1 "$APP"
+find "$APP" -name __pycache__ | grep -q . && { echo "__pycache__ inside the app before the test"; exit 1; }
 plutil -lint "$APP/Contents/Info.plist"
 file "$APP/Contents/MacOS/gta6-save-editor" "$PY"
 
@@ -44,7 +48,6 @@ https /etc/ssl/cert.pem && echo "HTTPS ok with SSL_CERT_FILE=/etc/ssl/cert.pem (
 unset SSL_CERT_FILE
 
 step "Save Garage (service a part)"
-T="$(mktemp -d)"
 MOON_BEFORE="$(ls -d "$HOME/Library/Application Support/MoonSlot" 2>/dev/null || true)"
 "$PY" - "$RES/app" "$T/data" <<'EOF'
 import os, sys, types
@@ -87,18 +90,16 @@ fi
 echo "engine up"
 curl -sf -o /dev/null -w "page %{http_code}, %{size_download} bytes\n" "http://127.0.0.1:$PORT/"
 curl -s "http://127.0.0.1:$PORT/api/editor/data?slot=preview" | head -c 200; echo
-# la page de la fenetre (processus reseau de WebKit) interroge le moteur toutes les quelques secondes
-seen=""
-for _ in $(seq 100); do
-  who="$(lsof -nP -iTCP:$PORT -sTCP:ESTABLISHED 2>/dev/null | awk 'NR>1 && $1 !~ /^(curl|Python|python)/ {print $1}' | sort -u | tr '\n' ' ' || true)"
-  [ -n "$who" ] && { seen="$who"; break; }
-  sleep 0.2
+# la fenetre ecrit « confirm=<reponse> <adresse de la page> » (mac::test_dialogs) : d'abord la page d'attente, puis l'editeur
+res=""
+for _ in $(seq 60); do
+  res="$(cat "$SUPPORT/dialog-test.txt" 2>/dev/null || true)"
+  case "$res" in *"127.0.0.1:$PORT"*) break ;; esac
+  sleep 0.5
 done
-echo "window page connected to the engine: ${seen:-not seen}"
-for _ in $(seq 40); do [ -s "$SUPPORT/dialog-test.txt" ] && break; sleep 0.5; done
-res="$(cat "$SUPPORT/dialog-test.txt" 2>/dev/null || echo missing)"
-echo "confirm() in the window returned: $res"
-[ "$res" = "confirm=true" ] || { echo "ERROR: native confirm() dialogs are not working"; FAIL=1; }
+echo "window page: ${res:-nothing reported}"
+case "$res" in *"127.0.0.1:$PORT"*) echo "the window shows the editor: ok" ;; *) echo "ERROR: the window did not load the editor page"; FAIL=1 ;; esac
+case "$res" in "confirm=true "*) echo "native confirm() dialog: ok" ;; *) echo "ERROR: native confirm() dialogs are not working"; FAIL=1 ;; esac
 sleep 3
 mkdir -p "$SHOTS"
 screencapture -x "$SHOTS/screenshot-$(uname -m).png" 2>/dev/null && echo "screenshot saved" || echo "no screenshot"
@@ -118,7 +119,7 @@ pkill -f "Resources/app/repo/engine/main.py" 2>/dev/null || true
 echo "--- engine.log"; tail -n 30 "$SUPPORT/engine.log" 2>/dev/null || true
 
 step "l'app n'a pas change"
-codesign --verify --deep --strict "$APP"
+codesign --verify --deep --strict --verbose=4 "$APP" 2>&1 || { find "$APP" -newer "$APP/Contents/_CodeSignature/CodeResources" | head -20; exit 1; }
 find "$APP" -name __pycache__ | head -3 | grep . && { echo "bytecode written inside the app"; exit 1; } || echo "nothing written inside the app"
 [ -n "$gone" ] || exit 1
 [ -z "$FAIL" ] || exit 1
