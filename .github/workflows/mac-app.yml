@@ -1,5 +1,5 @@
-# Builds the Mac app (tools/build_mac.py) on a GitHub Mac, for Apple Silicon and Intel, and keeps the two zips as
-# artifacts of the run. Started by hand: Actions > mac-app > Run workflow.
+# Builds the Mac app (tools/build_mac.py) on a GitHub Mac, for Apple Silicon and Intel, checks that it starts, and keeps
+# the two zips as artifacts of the run. Started by hand: Actions > mac-app > Run workflow.
 # The build has no travail/ folder (it is not in git): the donor save, the Xeno catalogue names and the save history that
 # the Windows exe carries are missing from it. Build on a Mac that has travail/ to include them.
 # The app is signed ad hoc. For a Developer ID signed and notarized app, run tools/build_mac.py --sign ... on a Mac.
@@ -7,6 +7,8 @@ name: mac-app
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/busy-noether-x4u9mq]
 
 permissions:
   contents: read
@@ -15,17 +17,39 @@ jobs:
   mac:
     runs-on: macos-15
     strategy:
+      fail-fast: false
       matrix:
         arch: [arm64, x86_64]
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Rosetta (to start the Intel app on this Apple Silicon runner)
+        if: matrix.arch == 'x86_64'
+        run: softwareupdate --install-rosetta --agree-to-license || true
       - name: Build
-        run: python3 tools/build_mac.py --arch ${{ matrix.arch }}
+        run: |
+          set -o pipefail
+          python3 tools/build_mac.py --arch "$ARCH" 2>&1 | tee build.log
+      - name: Check that the app starts
+        run: |
+          set -o pipefail
+          bash tools/mac_smoke_test.sh "native/dist/$ARCH/GTA6 Save Editor.app" native/dist 2>&1 | tee smoke.log
+      - name: Report the end of the logs
+        if: failure()
+        run: |
+          for f in build.log smoke.log; do
+            [ -f "$f" ] || continue
+            msg=$(tail -n 60 "$f" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$f ($ARCH)::$msg"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: GTA6SaveEditor-mac-${{ matrix.arch }}
-          path: native/dist/GTA6SaveEditor-mac-${{ matrix.arch }}.zip
+          path: |
+            native/dist/GTA6SaveEditor-mac-${{ matrix.arch }}.zip
+            native/dist/screenshot-*.png
           if-no-files-found: error
